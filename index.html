@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Apply a saved theme before first paint. With no saved theme, CSS follows the system setting. -->
   <script>
@@ -36,8 +36,7 @@
       --accent: #2e5c99;
       --toggle-label: "Dark";
 
-      --serif: "Newsreader", Georgia, serif;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -138,20 +137,20 @@
     .intro { padding-top: 56px; padding-bottom: 8px; }
 
     h1 {
-      font-family: var(--serif);
       font-size: 2.75rem;
-      font-weight: 500;
+      font-weight: 700;
       line-height: 1.1;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
 
     .role { margin-top: 8px; color: var(--ink-muted); font-weight: 500; }
 
     .thesis {
       margin-top: 24px;
-      font-family: var(--serif);
-      font-size: 1.5rem;
-      line-height: 1.4;
+      font-size: 1.35rem;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
     }
 
     .bio { margin-top: 18px; color: var(--ink-secondary); }
@@ -193,10 +192,10 @@
     section { padding-top: 56px; scroll-margin-top: 16px; }
 
     h2 {
-      font-family: var(--serif);
-      font-size: 1.65rem;
-      font-weight: 500;
+      font-size: 1.5rem;
+      font-weight: 700;
       line-height: 1.2;
+      letter-spacing: -0.02em;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--line);
     }
@@ -297,11 +296,31 @@
 
     footer .links { margin: 0 0 16px; color: var(--ink); }
 
+    /* ==================== ACCENT ==================== */
+    .role, .venue, h2, .facts dt, .direction h3 { color: var(--accent); }
+
+    h2 { position: relative; }
+
+    h2::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 48px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .filters button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
     /* ==================== SMALL SCREENS ==================== */
     @media (max-width: 640px) {
       .intro { padding-top: 36px; }
       h1 { font-size: 2.25rem; }
-      .thesis { font-size: 1.3rem; }
+      .thesis { font-size: 1.15rem; }
       .facts { grid-template-columns: 1fr; gap: 2px; padding: 18px; }
       .facts dd { margin-bottom: 12px; }
       .facts dd:last-child { margin-bottom: 0; }
@@ -622,7 +641,10 @@
 
   <footer id="contact" class="wrap">
     <div class="links">
-      <a href="mailto:verma198@purdue.edu">verma198@purdue.edu</a>
+      <span>
+        <a href="mailto:verma198@purdue.edu">verma198@purdue.edu</a>
+        <button type="button" class="copy" id="copy" aria-live="polite">Copy</button>
+      </span>
       <a href="https://scholar.google.com/citations?user=Y68jXgIAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
       <a href="https://www.linkedin.com/in/shourya-verma/" target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://twitter.com/flaczip" target="_blank" rel="noopener">X / Twitter</a>
@@ -662,7 +684,7 @@
 
       async function copyEmail() {
         try {
-          await navigator.clipboard.writeText("verma198@purdue.edu");
+          await navigator.clipboard.writeText("verma198 at purdue dot edu");
           showCopyStatus("Copied");
         } catch (error) {
           showCopyStatus("Copy failed");
