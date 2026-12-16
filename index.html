@@ -1,1261 +1,701 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shourya Verma — Frontier AI & Computational Biology</title>
-  <meta
-    name="description"
-    content="Shourya Verma — PhD Researcher in Computer Science at Purdue University building multimodal generative models of the cell, virtual cell models, and out-of-distribution molecular discovery."
-  />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
-    rel="stylesheet"
-  />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shourya Verma | Frontier AI &amp; Computational Biology</title>
+  <meta name="claude:search" content="Personal research homepage of Shourya Verma, a computer science PhD researcher at Purdue University. It lists research directions, publications with topic filters, education, and contact links, with light and dark themes.">
+  <meta name="description" content="Shourya Verma: PhD Researcher in Computer Science at Purdue University building multimodal generative models of the cell, virtual cell models, and out-of-distribution molecular discovery.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+
+  <!-- Apply a saved theme before first paint. With no saved theme, CSS follows the system setting. -->
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (error) {}
+    })();
+  </script>
+
   <style>
+    /* ==================== THEMES ==================== */
     :root {
-      --bg: #faf9f6;
-      --surface: #ffffff;
-      --surface-tint: #f3f1ec;
-      --ink: #141619;
-      --ink-secondary: #434954;
-      --ink-muted: #6e7685;
-      --accent: #1f5a9e;
-      --accent-hover: #17467d;
-      --accent-soft: #eef4fb;
-      --border: #e5e3dc;
-      --border-strong: #d4d1c7;
-      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --max-width: 880px;
+      color-scheme: light;
+      --bg: #f9f9f7;
+      --surface: #f0efec;
+      --ink: #2a2d33;
+      --ink-secondary: #474c56;
+      --ink-muted: #636873;
+      --line: #dfded9;
+      --accent: #2e5c99;
+      --toggle-label: "Dark";
+
+      --serif: "Newsreader", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #1b1d21;
+        --surface: #23262b;
+        --ink: #d8dade;
+        --ink-secondary: #b6bac2;
+        --ink-muted: #9298a3;
+        --line: #33373f;
+        --accent: #94b5e6;
+        --toggle-label: "Light";
+      }
     }
 
-    html {
-      scroll-behavior: smooth;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1b1d21;
+      --surface: #23262b;
+      --ink: #d8dade;
+      --ink-secondary: #b6bac2;
+      --ink-muted: #9298a3;
+      --line: #33373f;
+      --accent: #94b5e6;
+      --toggle-label: "Light";
     }
+
+    /* ==================== BASE ==================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 15.5px;
+      font-family: var(--sans);
+      font-size: 16px;
       line-height: 1.65;
     }
 
-    ::selection {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
     a {
-      color: var(--accent);
-      text-decoration: none;
-      transition: color 0.18s ease, border-color 0.18s ease;
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--line);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
     }
 
-    a:hover {
-      color: var(--accent-hover);
+    a:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
     }
 
-    /* ==================== TOP NAVIGATION ==================== */
-    .topbar {
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    strong { font-weight: 600; color: var(--ink); }
+
+    [hidden] { display: none !important; }
+
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 50px); }
+
+    /* ==================== NAVIGATION ==================== */
+    header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(250, 249, 246, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
     }
 
-    .topbar-inner {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 0.9rem 1.5rem;
+    header .wrap {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .brand {
-      font-family: var(--font-serif);
-      font-size: 1.15rem;
-      font-weight: 500;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-    }
-
-    .brand:hover {
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
       flex-wrap: wrap;
-    }
-
-    .nav-links a {
+      align-items: center;
+      gap: 6px 22px;
+      padding-top: 12px;
+      padding-bottom: 12px;
       font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      position: relative;
     }
 
-    .nav-links a:hover,
-    .nav-links a.active {
-      color: var(--ink);
-    }
+    header a { text-decoration: none; color: var(--ink-muted); }
 
-    .nav-links a.active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -0.95rem;
-      height: 1.5px;
-      background: var(--accent);
-    }
+    .toggle { color: var(--ink-muted); min-width: 40px; text-align: right; margin-left: auto; }
+    .toggle::before { content: var(--toggle-label); }
+    .toggle:hover { color: var(--accent); }
 
-    /* ==================== LAYOUT CONTAINER ==================== */
-    .container {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 0 1.5rem;
-    }
-
-    section {
-      padding: 3.5rem 0;
-      border-bottom: 1px solid var(--border);
-      scroll-margin-top: 3.5rem;
-    }
-
-    section:last-of-type {
-      border-bottom: none;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-    }
-
-    .section-kicker {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 0.35rem;
-      display: block;
-    }
-
-    h2 {
-      font-family: var(--font-serif);
-      font-size: 1.85rem;
-      font-weight: 400;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    /* ==================== HERO ==================== */
-    .hero {
-      padding: 4.5rem 0 3.75rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .affiliation-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.32rem 0.75rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      margin-bottom: 1.5rem;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    /* ==================== INTRO ==================== */
+    .intro { padding-top: 56px; padding-bottom: 8px; }
 
     h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(2.5rem, 5vw, 3.35rem);
-      font-weight: 400;
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-      margin-bottom: 1.25rem;
+      font-family: var(--serif);
+      font-size: 2.75rem;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
 
-    .hero-thesis {
-      font-family: var(--font-serif);
-      font-size: clamp(1.25rem, 2.3vw, 1.5rem);
+    .role { margin-top: 8px; color: var(--ink-muted); font-weight: 500; }
+
+    .thesis {
+      margin-top: 24px;
+      font-family: var(--serif);
+      font-size: 1.5rem;
       line-height: 1.4;
-      color: var(--ink);
-      margin-bottom: 1.35rem;
-      max-width: 720px;
     }
 
-    .hero-thesis em {
-      font-style: italic;
-      color: var(--accent);
-    }
+    .bio { margin-top: 18px; color: var(--ink-secondary); }
 
-    .hero-bio {
-      font-size: 1rem;
-      line-height: 1.72;
-      color: var(--ink-secondary);
-      max-width: 730px;
-      margin-bottom: 1.75rem;
-    }
-
-    .focus-tags {
+    .links {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .focus-tag {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--ink-secondary);
-      background: var(--surface-tint);
-      border: 1px solid var(--border);
-      padding: 0.28rem 0.65rem;
-      border-radius: 4px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: var(--ink);
-      color: #ffffff;
-      font-size: 0.875rem;
+      align-items: baseline;
+      gap: 8px 22px;
+      margin-top: 22px;
+      font-size: 0.925rem;
       font-weight: 500;
-      padding: 0.58rem 1.05rem;
-      border-radius: 6px;
-      border: 1px solid var(--ink);
     }
 
-    .btn-primary:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.875rem;
-      font-weight: 500;
-      padding: 0.58rem 0.95rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-tint);
-      color: var(--ink);
-    }
-
-    /* ==================== RESEARCH PILLARS ==================== */
-    .pillars-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.15rem;
-    }
-
-    .pillar-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.45rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .pillar-card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-
-    .pillar-index {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+    .copy {
+      margin-left: 8px;
+      font-size: 0.8rem;
       color: var(--ink-muted);
-      margin-bottom: 0.75rem;
-      display: block;
     }
 
-    .pillar-card h3 {
-      font-family: var(--font-serif);
-      font-size: 1.25rem;
+    .copy:hover { color: var(--accent); }
+
+    .facts {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 12px 20px;
+      margin-top: 32px;
+      padding: 22px 24px;
+      background: var(--surface);
+      border-radius: 10px;
+      font-size: 0.925rem;
+      line-height: 1.55;
+    }
+
+    .facts dt { color: var(--ink-muted); font-weight: 500; }
+    .facts dd { color: var(--ink); }
+
+    /* ==================== SECTIONS ==================== */
+    section { padding-top: 56px; scroll-margin-top: 16px; }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: 1.65rem;
       font-weight: 500;
-      line-height: 1.3;
-      color: var(--ink);
-      margin-bottom: 0.75rem;
+      line-height: 1.2;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .pillar-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
+    /* ==================== RESEARCH ==================== */
+    .direction, .pub, .row {
+      display: grid;
+      grid-template-columns: clamp(140px, 18vw, 230px) 1fr;
+      gap: 8px 24px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
     }
 
-    .pillar-list li {
-      font-size: 0.88rem;
+    h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+
+    .scope {
+      margin-top: 6px;
+      font-size: 0.85rem;
       line-height: 1.5;
-      color: var(--ink-secondary);
-      padding-left: 0.95rem;
-      position: relative;
+      color: var(--ink-muted);
     }
 
-    .pillar-list li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.58em;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--accent);
+    .direction ul { list-style: none; display: grid; gap: 10px; }
+
+    .direction li {
+      font-size: 0.925rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
     }
 
     /* ==================== PUBLICATIONS ==================== */
-    .filter-bar {
+    .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 1.75rem;
+      gap: 8px;
+      padding: 18px 0 4px;
     }
 
-    .filter-btn {
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      background: transparent;
-      border: 1px solid var(--border);
-      padding: 0.36rem 0.78rem;
+    .filters button {
+      padding: 4px 12px;
+      border: 1px solid var(--line);
       border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
+      font-size: 0.825rem;
+      color: var(--ink-secondary);
     }
 
-    .filter-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--ink);
+    .filters button:hover { border-color: var(--ink-muted); }
+
+    .filters button[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
     }
 
-    .filter-btn.active {
-      background: var(--accent-soft);
-      border-color: rgba(31, 90, 158, 0.28);
-      color: var(--accent);
-    }
+    .count { margin-left: 4px; font-variant-numeric: tabular-nums; opacity: 0.75; }
 
-    .pub-list {
-      display: flex;
-      flex-direction: column;
-    }
+    .pub { padding: 18px 0; }
 
-    .pub-item {
-      padding: 1.1rem 0;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 72px 1fr;
-      gap: 1rem;
-      align-items: baseline;
-    }
-
-    .pub-item:last-child {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .pub-item.hidden {
-      display: none;
-    }
-
-    .pub-year {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: var(--ink-muted);
-    }
-
-    .pub-title {
-      font-size: 0.98rem;
+    .venue {
+      font-size: 0.875rem;
       font-weight: 600;
       line-height: 1.45;
-      color: var(--ink);
-      margin-bottom: 0.25rem;
-    }
-
-    .pub-authors {
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
-      margin-bottom: 0.45rem;
-    }
-
-    .pub-authors strong {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .pub-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .venue-badge {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 0.16rem 0.55rem;
-      border-radius: 4px;
-    }
-
-    .venue-badge.journal {
-      color: #245c44;
-      background: #ebf5f0;
-    }
-
-    .venue-badge.preprint {
-      color: var(--ink-secondary);
-      background: var(--surface-tint);
-    }
-
-    .paper-link {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--ink-muted);
-      border-bottom: 1px solid var(--border-strong);
-    }
-
-    .paper-link:hover {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-
-    /* ==================== EXPERIENCE TIMELINE ==================== */
-    .timeline {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .timeline-item {
-      display: grid;
-      grid-template-columns: 165px 1fr;
-      gap: 1.25rem;
-      padding: 1rem 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .timeline-item:last-child {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .timeline-date {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      padding-top: 0.15rem;
-    }
-
-    .timeline-role {
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 0.2rem;
-    }
-
-    .timeline-org {
-      font-weight: 400;
       color: var(--ink-secondary);
     }
 
-    .timeline-desc {
-      font-size: 0.9rem;
-      color: var(--ink-secondary);
-      line-height: 1.58;
-    }
-
-    /* ==================== EDUCATION & TOOLING ==================== */
-    .edu-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.15rem;
-      margin-bottom: 2.25rem;
-    }
-
-    .edu-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.35rem;
-    }
-
-    .edu-year {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--accent);
-      margin-bottom: 0.45rem;
+    .year {
       display: block;
+      font-weight: 400;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
-    .edu-degree {
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.35;
-      margin-bottom: 0.2rem;
-    }
+    .pub h3 { font-size: 0.975rem; font-weight: 500; line-height: 1.45; }
 
-    .edu-school {
-      font-size: 0.88rem;
-      color: var(--ink-secondary);
-      margin-bottom: 0.75rem;
-    }
-
-    .edu-note {
-      font-size: 0.82rem;
+    .authors, .detail {
+      margin-top: 4px;
+      font-size: 0.85rem;
       line-height: 1.5;
-      color: var(--ink-muted);
-      padding-top: 0.65rem;
-      border-top: 1px solid var(--border);
     }
 
-    .edu-note strong {
-      color: var(--ink-secondary);
-      font-weight: 600;
-    }
+    .authors { color: var(--ink-secondary); }
+    .detail { color: var(--ink-muted); }
 
-    .stack-box {
-      background: var(--surface-tint);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.25rem 1.4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .stack-row {
-      display: flex;
-      align-items: baseline;
-      gap: 0.75rem;
-      font-size: 0.88rem;
-      flex-wrap: wrap;
-    }
-
-    .stack-label {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
-      min-width: 82px;
-    }
-
-    .stack-items {
-      color: var(--ink-secondary);
-    }
+    /* ==================== BACKGROUND ==================== */
+    .row { font-size: 0.925rem; line-height: 1.55; }
+    .date { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .school { color: var(--ink-secondary); }
+    .note { font-size: 0.85rem; color: var(--ink-muted); }
+    .row p { color: var(--ink-secondary); }
 
     /* ==================== FOOTER ==================== */
-    footer {
-      padding: 3rem 0 4rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 2rem;
-      flex-wrap: wrap;
-    }
-
-    .footer-title {
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      color: var(--ink);
-      margin-bottom: 0.35rem;
-    }
-
-    .footer-sub {
-      font-size: 0.9rem;
-      color: var(--ink-secondary);
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
-      font-size: 0.88rem;
-      font-weight: 500;
-    }
-
-    .footer-meta {
-      margin-top: 2.25rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
+    footer.wrap {
+      padding-top: 56px;
+      padding-bottom: 48px;
+      font-size: 0.875rem;
       color: var(--ink-muted);
-      flex-wrap: wrap;
-      gap: 0.5rem;
     }
 
-    /* ==================== RESPONSIVE ==================== */
-    @media (max-width: 780px) {
-      .pillars-grid,
-      .edu-grid {
-        grid-template-columns: 1fr;
-      }
+    footer .links { margin: 0 0 16px; color: var(--ink); }
 
-      .timeline-item {
-        grid-template-columns: 1fr;
-        gap: 0.25rem;
-      }
-
-      .pub-item {
-        grid-template-columns: 1fr;
-        gap: 0.25rem;
-      }
+    /* ==================== SMALL SCREENS ==================== */
+    @media (max-width: 640px) {
+      .intro { padding-top: 36px; }
+      h1 { font-size: 2.25rem; }
+      .thesis { font-size: 1.3rem; }
+      .facts { grid-template-columns: 1fr; gap: 2px; padding: 18px; }
+      .facts dd { margin-bottom: 12px; }
+      .facts dd:last-child { margin-bottom: 0; }
+      .direction, .pub, .row { grid-template-columns: 1fr; gap: 8px; }
+      .year { display: inline; margin-left: 6px; }
     }
 
-    @media (max-width: 600px) {
-      .topbar-inner {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.5rem;
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    /* ==================== PRINT ==================== */
+    @media print {
+      :root,
+      :root[data-theme="dark"],
+      :root:not([data-theme="light"]) {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --ink: #000000;
+        --ink-secondary: #222222;
+        --ink-muted: #444444;
+        --line: #cccccc;
+        --accent: #000000;
       }
 
-      .nav-links {
-        gap: 1rem;
-      }
-
-      .nav-links a.active::after {
-        display: none;
-      }
-
-      .hero {
-        padding: 3rem 0 2.75rem;
-      }
+      body { font-size: 10.5pt; line-height: 1.45; }
+      header, .filters, .copy { display: none; }
+      .facts { padding: 0; }
+      section { padding-top: 24px; }
+      .pub[hidden] { display: grid !important; }
+      .direction, .pub, .row { break-inside: avoid; }
+      a { text-decoration: none; }
     }
   </style>
 </head>
 <body>
-  <!-- ==================== NAVIGATION ==================== -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#top" class="brand">Shourya Verma</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#research">Research</a>
-        <a href="#publications">Publications</a>
-        <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
-        <a href="#contact">Contact</a>
-      </nav>
+  <header>
+    <div class="wrap">
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+      <button type="button" class="toggle" id="toggle" aria-label="Toggle light and dark theme"></button>
     </div>
   </header>
 
-  <main id="top" class="container">
-    <!-- ==================== HERO ==================== -->
-    <div class="hero">
-      <div class="affiliation-pill">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>PhD Researcher, Computer Science · Purdue University</span>
-      </div>
-
+  <main id="top" class="wrap">
+    <div class="intro">
       <h1>Shourya Verma</h1>
+      <p class="role">PhD Researcher, Computer Science, Purdue University</p>
 
-      <p class="hero-thesis">
-        Building multimodal generative models of the cell to advance
-        <em>AI that describes biology to AI that discovers it.</em>
+      <p class="thesis">Building multimodal generative models of the cell, to move AI from describing biology to discovering it.</p>
+
+      <p class="bio">
+        I work on generative modeling for computational biology, connecting
+        <strong>single-cell transcriptomics, cell morphology, and histopathology</strong>
+        to <strong>predict drug responses and design new molecules</strong>. I develop virtual cell
+        models, out-of-distribution generalization methods, and autonomous discovery loops that
+        propose, test, and learn from experiments.
       </p>
 
-      <p class="hero-bio">
-        I am a PhD researcher at Purdue University working at the intersection of
-        generative modeling and computational biology. My research connects single-cell
-        transcriptomics, cell morphology, and histopathology to predict drug responses
-        and design novel molecules. Across top machine learning venues and research
-        institutes, I develop virtual cell models, out-of-distribution generalization
-        methods, and autonomous discovery loops that propose, test, and learn from
-        experiments.
-      </p>
-
-      <div class="focus-tags">
-        <span class="focus-tag">Multimodal Generative Models</span>
-        <span class="focus-tag">Virtual Cells</span>
-        <span class="focus-tag">Molecular Design</span>
-        <span class="focus-tag">Out-of-Distribution Discovery</span>
-        <span class="focus-tag">Autonomous Loops</span>
-      </div>
-
-      <div class="hero-actions">
-        <a class="btn-primary" href="https://scholar.google.com/citations?user=Y68jXgIAAAAJ" target="_blank" rel="noopener">
-          Google Scholar
-        </a>
-        <a class="btn-secondary" href="mailto:verma198@purdue.edu">
-          verma198@purdue.edu
-        </a>
-        <a class="btn-secondary" href="https://www.linkedin.com/in/shourya-verma/" target="_blank" rel="noopener">
-          LinkedIn
-        </a>
-        <a class="btn-secondary" href="https://twitter.com/flaczip" target="_blank" rel="noopener">
-          X / Twitter
-        </a>
-      </div>
-    </div>
-
-    <!-- ==================== RESEARCH ==================== -->
-    <section id="research">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">Research Program</span>
-          <h2>Core Directions</h2>
-        </div>
-      </div>
-
-      <div class="pillars-grid">
-        <article class="pillar-card">
-          <div>
-            <span class="pillar-index">01 / VIRTUAL CELLS &amp; ONCOLOGY</span>
-            <h3>Multimodal Cellular &amp; Molecular Modeling</h3>
-            <ul class="pillar-list">
-              <li>Flow-based single-cell perturbation modeling and spectral adaptive repositioning.</li>
-              <li>Cross-modal translation between single-cell gene expression and histopathology (GeneFlow).</li>
-              <li>Joint transcriptomic and morphological response generation for inverse molecular design.</li>
-              <li>Open-source semi-supervised annotation frameworks for digital pathology (AnnotateAnyCell).</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="pillar-card">
-          <div>
-            <span class="pillar-index">02 / NEURAL DYNAMICS</span>
-            <h3>Computational Neuroscience &amp; Clinical AI</h3>
-            <ul class="pillar-list">
-              <li>Inverse modeling of auditory cortical-subcortical dynamics from scalp EEG via joint PSD networks.</li>
-              <li>Source-to-sensor reconstruction and functional clustering of temporally evoked neural features.</li>
-              <li>Unsupervised machine learning analysis of seizure-like dynamics in brain organoid networks.</li>
-              <li>Multimodal fMRI and visual-cortical representation modeling alongside clinical decision systems.</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="pillar-card">
-          <div>
-            <span class="pillar-index">03 / GENERATIVE FLOWS</span>
-            <h3>Generative Vision &amp; 3D Motion</h3>
-            <ul class="pillar-list">
-              <li>Unified multimodal interactive and reactive 3D human motion generation via rectified flow.</li>
-              <li>Latent rectified flow and feature distillation for degraded scientific and natural image restoration.</li>
-              <li>Self-supervised domain adaptation and label-free student-teacher panoptic segmentation.</li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== PUBLICATIONS ==================== -->
-    <section id="publications">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">Peer-Reviewed &amp; Preprints</span>
-          <h2>Selected Publications</h2>
-        </div>
-        <a href="https://scholar.google.com/citations?user=Y68jXgIAAAAJ" target="_blank" rel="noopener" style="font-size: 0.875rem; font-weight: 500;">
-          Full citation profile &rarr;
-        </a>
-      </div>
-
-      <div class="filter-bar" role="tablist" aria-label="Filter publications by topic">
-        <button class="filter-btn active" data-filter="all">All (17)</button>
-        <button class="filter-btn" data-filter="bio">Virtual Cells &amp; Bio-AI</button>
-        <button class="filter-btn" data-filter="neuro">Neuroscience &amp; Clinical</button>
-        <button class="filter-btn" data-filter="vision">Vision &amp; Flow</button>
-        <button class="filter-btn" data-filter="materials">Nanomaterials</button>
-      </div>
-
-      <div class="pub-list">
-        <article class="pub-item" data-category="bio">
-          <div class="pub-year">2026</div>
-          <div>
-            <div class="pub-title">Spectral Adaptive Repositioning for Flow-Based Single-Cell Perturbation Modeling</div>
-            <div class="pub-authors"><strong>Verma, S.</strong>, Wang, M., Kadadi, S.D., Lanman, N.A., Mohammadi, S., Grama, A.</div>
-            <div class="pub-meta">
-              <span class="venue-badge">NeurIPS 2026</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="vision">
-          <div class="pub-year">2026</div>
-          <div>
-            <div class="pub-title">Unified Multi-Modal Interactive &amp; Reactive 3D Motion Generation via Rectified Flow</div>
-            <div class="pub-authors">Gupta, P., <strong>Verma, S.</strong>, Grama, A., Bera, A.</div>
-            <div class="pub-meta">
-              <span class="venue-badge">ICLR 2026</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="bio">
-          <div class="pub-year">2026</div>
-          <div>
-            <div class="pub-title">Generating Joint Transcriptomic and Morphological Responses to Drug Perturbations</div>
-            <div class="pub-authors"><strong>Verma, S.</strong>, Wang, M., Wang, L., et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge">ISMB 2026 Workshop</span>
-              <a class="paper-link" href="https://www.biorxiv.org/content/10.1101/2026.02.02.703189" target="_blank" rel="noopener">bioRxiv:2026.02.02.703189</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="bio">
-          <div class="pub-year">2026</div>
-          <div>
-            <div class="pub-title">Joint Modeling of Transcriptomic and Morphological Phenotypes for Generative Molecular Design</div>
-            <div class="pub-authors">Wang, M., <strong>Verma, S.</strong>, Prabantu, V.M., et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge">ISMB 2026 Workshop</span>
-              <a class="paper-link" href="https://www.biorxiv.org/content/10.1101/2026.02.02.703193" target="_blank" rel="noopener">bioRxiv:2026.02.02.703193</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="neuro">
-          <div class="pub-year">2026</div>
-          <div>
-            <div class="pub-title">Inverse Modeling of Auditory Cortical-Subcortical Dynamics from Scalp EEG Signals</div>
-            <div class="pub-authors"><strong>Verma, S.</strong>, Mukesh, A., Heinz, M.G., Grama, A.</div>
-            <div class="pub-meta">
-              <span class="venue-badge">CCN 2026</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="bio">
-          <div class="pub-year">2025</div>
-          <div>
-            <div class="pub-title">GeneFlow: Translation of Single-cell Gene Expression to Histopathological Images</div>
-            <div class="pub-authors">Wang, M., <strong>Verma, S.</strong>, Malusare, A., et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge">NeurIPS 2025</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="bio">
-          <div class="pub-year">2025</div>
-          <div>
-            <div class="pub-title">AnnotateAnyCell: Open-Source AI Framework for Efficient Annotation in Digital Pathology</div>
-            <div class="pub-authors"><strong>Verma, S.</strong>, Malusare, A., Wang, M., et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge preprint">Preprint</span>
-              <a class="paper-link" href="https://www.biorxiv.org/content/10.1101/2025.11.02.686114" target="_blank" rel="noopener">bioRxiv:2025.11.02.686114</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="neuro">
-          <div class="pub-year">2025</div>
-          <div>
-            <div class="pub-title">Unraveling the Dynamics of Seizure-Like Activity in Neuronal Networks using Machine Learning</div>
-            <div class="pub-authors">Mufti, S.J., <strong>Verma, S.</strong>, Martinez, J., et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge journal">Journal of Neurophysiology 134(6), 1969–1993</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="neuro">
-          <div class="pub-year">2025</div>
-          <div>
-            <div class="pub-title">Functional Clustering and Source-to-Sensor Reconstruction of Temporally Evoked Neural Features</div>
-            <div class="pub-authors">Mukesh, A., <strong>Verma, S.</strong>, Athreya, V.M., et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge">IEEE-EMBS BHI 2025</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="vision">
-          <div class="pub-year">2023</div>
-          <div>
-            <div class="pub-title">Self-trained Panoptic Segmentation</div>
-            <div class="pub-authors"><strong>Verma, S.</strong> · Master Thesis (EMBL Heidelberg)</div>
-            <div class="pub-meta">
-              <span class="venue-badge preprint">cs.CV</span>
-              <a class="paper-link" href="https://arxiv.org/abs/2311.10648" target="_blank" rel="noopener">arXiv:2311.10648</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="neuro">
-          <div class="pub-year">2022</div>
-          <div>
-            <div class="pub-title">Semiautomated Database for Patients with Adult Congenital Heart Disease</div>
-            <div class="pub-authors"><strong>Verma, S.</strong>, Alkan, M., Deligianni, F., et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge journal">Canadian Journal of Cardiology 38(10), 1634–1640</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="neuro">
-          <div class="pub-year">2022</div>
-          <div>
-            <div class="pub-title">Interpretable Machine Learning Models to Detect Arrhythmia Based on ECG Data</div>
-            <div class="pub-authors"><strong>Verma, S.</strong> · Bachelor Thesis (Glasgow University)</div>
-            <div class="pub-meta">
-              <span class="venue-badge preprint">cs.LG</span>
-              <a class="paper-link" href="https://arxiv.org/abs/2205.02803" target="_blank" rel="noopener">arXiv:2205.02803</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="materials">
-          <div class="pub-year">2018</div>
-          <div>
-            <div class="pub-title">Nano-pyrite Seed Dressing: A Sustainable Design for NPK Equivalent Rice Production</div>
-            <div class="pub-authors">Das, C.K., Jangir, H., Kumar, J., <strong>Verma, S.</strong>, et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge journal">Nanotechnology for Environmental Engineering 3(1), 14</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="materials">
-          <div class="pub-year">2018</div>
-          <div>
-            <div class="pub-title">Sequential Entrapping of Li and S in a Conductivity Cage of N-doped Reduced Graphene Oxide Supercapacitor</div>
-            <div class="pub-authors">Jangir, H., Pandey, M., Jha, R., Dubey, A., <strong>Verma, S.</strong>, et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge journal">Applied Nanoscience 8(3), 379–393</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="materials">
-          <div class="pub-year">2018</div>
-          <div>
-            <div class="pub-title">Biocharring of Natural Fibers of Insect and Plant Origin for Carbon-based Charge Storage Nanomaterials</div>
-            <div class="pub-authors">Dubey, A., Jangir, H., <strong>Verma, S.</strong>, et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge journal">Materials for Renewable and Sustainable Energy 7(4), 20</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="materials">
-          <div class="pub-year">2018</div>
-          <div>
-            <div class="pub-title">An Eco-friendly, Low-power Charge Storage Device from Bio-tolerable Nano Cerium Oxide Electrodes</div>
-            <div class="pub-authors">Dubey, A., Jangir, H., Pandey, M., Dubey, M.M., <strong>Verma, S.</strong>, et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge journal">Biomedical Physics &amp; Engineering Express 4(2), 025041</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="pub-item" data-category="materials">
-          <div class="pub-year">2016</div>
-          <div>
-            <div class="pub-title">The Seed Stimulant Effect of Nano Iron Pyrite is Compromised by Nano Cerium Oxide</div>
-            <div class="pub-authors">Das, C.K., Srivastava, G., Dubey, A., <strong>Verma, S.</strong>, et al.</div>
-            <div class="pub-meta">
-              <span class="venue-badge journal">RSC Advances 6(71), 67029–67038</span>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== EXPERIENCE ==================== -->
-    <section id="experience">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">Research &amp; Industry</span>
-          <h2>Experience</h2>
-        </div>
-      </div>
-
-      <div class="timeline">
-        <div class="timeline-item">
-          <div class="timeline-date">May 2026 – Jul 2026</div>
-          <div>
-            <div class="timeline-role">Research Scientist, Machine Learning <span class="timeline-org">· Cytognosis</span></div>
-            <p class="timeline-desc">Multi-modal generative models for virtual cell modelling and out-of-distribution scientific discovery.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">May 2025 – Jul 2025</div>
-          <div>
-            <div class="timeline-role">Research Student, Machine Learning <span class="timeline-org">· Purdue University</span></div>
-            <p class="timeline-desc">Developed open-source semi-supervised deep learning histopathology cell annotation tool for the Cancer Research Institute.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">May 2024 – Jul 2024</div>
-          <div>
-            <div class="timeline-role">Research Student, Machine Learning <span class="timeline-org">· Purdue University</span></div>
-            <p class="timeline-desc">Unsupervised deep learning analysis of seizure-like activity on brain organoids to study traumatic brain injury effects.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Apr 2023 – Nov 2023</div>
-          <div>
-            <div class="timeline-role">Master Thesis, Machine Learning <span class="timeline-org">· EMBL Heidelberg</span></div>
-            <p class="timeline-desc">Self-supervised deep learning for segmentation and domain adaptation in natural and bio-imaging applications. Attended EMBL Lautenschläger Summer School for Visualizing Life: interdisciplinary approaches to biology.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Nov 2022 – Apr 2023</div>
-          <div>
-            <div class="timeline-role">Research Intern, Machine Learning <span class="timeline-org">· IWR Heidelberg</span></div>
-            <p class="timeline-desc">Optimizing UMAP's machine learning algorithm using autoencoders and discriminative contrastive loss methods.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Apr 2022 – Nov 2022</div>
-          <div>
-            <div class="timeline-role">Research Intern, Machine Learning <span class="timeline-org">· DKFZ Heidelberg</span></div>
-            <p class="timeline-desc">Deep learning generalizability in tissue classification using domain-invariant representation of hyperspectral data.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Jun 2021 – Aug 2021</div>
-          <div>
-            <div class="timeline-role">Research Intern, Machine Learning <span class="timeline-org">· NHS Scotland</span></div>
-            <p class="timeline-desc">Developed an intelligent database to help clinicians make informed decisions and provide personalized care to patients.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Jun 2021 – Aug 2021</div>
-          <div>
-            <div class="timeline-role">Course Assistant, Machine Learning <span class="timeline-org">· Coursera</span></div>
-            <p class="timeline-desc">Developed MOOC 'Informed Clinical Decision Making using Deep Learning' for Coursera with Prof. Fani Deligianni.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">2020 – 2021</div>
-          <div>
-            <div class="timeline-role">Bachelor Theses, Machine Learning <span class="timeline-org">· Glasgow University</span></div>
-            <p class="timeline-desc">Physics: Machine Learning to Detect Kaon-Pion Hadron Particles. Computing: Machine Learning to Detect Arrhythmia.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Jun 2020 – Jul 2020</div>
-          <div>
-            <div class="timeline-role">Research Intern, Software Development <span class="timeline-org">· Tata Consultancy Services</span></div>
-            <p class="timeline-desc">Research on UK-Europe fintech start-ups, covering technological trends of software development in the industry.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">2019 – 2020</div>
-          <div>
-            <div class="timeline-role">Student Project, Software Development <span class="timeline-org">· Obashi Technology</span></div>
-            <p class="timeline-desc">Developed an augmented reality localization mapping Android software to view dataflow between two machines with Unity. Awarded Best Project by Obashi Technology.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Jun 2019 – Jul 2019</div>
-          <div>
-            <div class="timeline-role">Technology Intern, Software Development <span class="timeline-org">· IIT Kanpur</span></div>
-            <p class="timeline-desc">Full-stack web-application developer for a journal sorting and storing application using NodeJS and NoSQL database.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">Jun 2018 – Jul 2018</div>
-          <div>
-            <div class="timeline-role">Research Intern, Chemistry of Complex Systems <span class="timeline-org">· Frankfurt University</span></div>
-            <p class="timeline-desc">Applied computational photo-physics research: calculating two-photon absorption cross-section of phenylamine dyes.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-date">2016 – 2017</div>
-          <div>
-            <div class="timeline-role">Research Intern, Biological Sciences <span class="timeline-org">· IIT Kanpur</span></div>
-            <p class="timeline-desc">Experimenting on nano-materials under environmental stress and biomaterial-based charge storage and super-capacitors.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== EDUCATION & METHODS ==================== -->
-    <section id="education">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">Academic Background</span>
-          <h2>Education &amp; Technical Stack</h2>
-        </div>
-      </div>
-
-      <div class="edu-grid">
-        <div class="edu-card">
-          <span class="edu-year">Jan 2024 – Present</span>
-          <div class="edu-degree">PhD, Computer Science</div>
-          <div class="edu-school">Purdue University, USA</div>
-          <div class="edu-note">
-            Frederick N. Andrews Fellowship <strong>2024</strong> · Trask Innovation Fund <strong>2025</strong> · Catherine Peachy Fellowship <strong>2026</strong>
-          </div>
-        </div>
-
-        <div class="edu-card">
-          <span class="edu-year">2023</span>
-          <div class="edu-degree">MSc, Scientific Computing</div>
-          <div class="edu-school">Heidelberg University, Germany</div>
-          <div class="edu-note">Specialization in Machine Learning and Bioscience</div>
-        </div>
-
-        <div class="edu-card">
-          <span class="edu-year">2021</span>
-          <div class="edu-degree">BSc, Computer Science &amp; Physics Honors</div>
-          <div class="edu-school">Glasgow University, UK</div>
-          <div class="edu-note">Specialization in Machine Learning</div>
-        </div>
-      </div>
-
-      <div class="stack-box">
-        <div class="stack-row">
-          <span class="stack-label">Research</span>
-          <span class="stack-items">Multi-modal Generative Models, Virtual Cells, Molecular Design, Autonomous Loops, Out-of-Distribution Discovery</span>
-        </div>
-        <div class="stack-row">
-          <span class="stack-label">Tools</span>
-          <span class="stack-items">Python, PyTorch, JAX, scikit-learn, scikit-image, OpenCV, FIJI ImageJ, Napari, Slurm, CUDA, Git, Claude Code, Codex</span>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer id="contact" class="container">
-    <div class="footer-inner">
-      <div>
-        <div class="footer-title">Get in touch</div>
-        <p class="footer-sub">Open to research collaborations in virtual cell modeling, generative drug design, and multimodal AI.</p>
-      </div>
-      <div class="footer-links">
-        <a href="mailto:verma198@purdue.edu">verma198@purdue.edu</a>
+      <div class="links">
+        <span>
+          <a>verma198 at purdue dot edu</a>
+          <button type="button" class="copy" id="copy" aria-live="polite">Copy</button>
+        </span>
         <a href="https://scholar.google.com/citations?user=Y68jXgIAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
         <a href="https://www.linkedin.com/in/shourya-verma/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://twitter.com/flaczip" target="_blank" rel="noopener">X / Twitter</a>
       </div>
+
+      <dl class="facts">
+        <dt>Focus</dt>
+        <dd>Virtual cells, multimodal generative models, molecular design, autonomous loops, out-of-distribution discovery</dd>
+        <dt>Awards</dt>
+        <dd>Frederick N. Andrews Fellowship (2024), Trask Innovation Fund (2025), Catherine Peachy Fellowship (2026)</dd>
+        <dt>Open to</dt>
+        <dd>Research collaborations in virtual cell modeling, generative drug design, and multimodal AI</dd>
+      </dl>
     </div>
-    <div class="footer-meta">
-      <span>&copy; 2026 Shourya Verma</span>
-      <span>West Lafayette, Indiana, United States</span>
+
+    <!-- ==================== RESEARCH ==================== -->
+    <section id="research">
+      <h2>Research</h2>
+
+      <article class="direction">
+        <div>
+          <h3>Virtual cells and oncology</h3>
+          <p class="scope">Multimodal cellular and molecular modeling</p>
+        </div>
+        <ul>
+          <li><strong>Perturbation modeling.</strong> Flow-based single-cell perturbation modeling and spectral adaptive repositioning.</li>
+          <li><strong>GeneFlow.</strong> Cross-modal translation between single-cell gene expression and histopathology.</li>
+          <li><strong>Molecular design.</strong> Joint transcriptomic and morphological response generation for inverse design.</li>
+          <li><strong>AnnotateAnyCell.</strong> Open-source semi-supervised annotation framework for digital pathology.</li>
+        </ul>
+      </article>
+
+      <article class="direction">
+        <div>
+          <h3>Neural dynamics</h3>
+          <p class="scope">Computational neuroscience and clinical AI</p>
+        </div>
+        <ul>
+          <li><strong>Auditory inverse modeling.</strong> Cortical-subcortical dynamics from scalp EEG via joint PSD networks.</li>
+          <li><strong>Evoked features.</strong> Source-to-sensor reconstruction and functional clustering of temporally evoked neural features.</li>
+          <li><strong>Brain organoids.</strong> Unsupervised machine learning analysis of seizure-like network dynamics.</li>
+          <li><strong>fMRI and clinical systems.</strong> Multimodal fMRI and visual-cortical representation modeling, and clinical decision systems.</li>
+        </ul>
+      </article>
+
+      <article class="direction">
+        <div>
+          <h3>Generative flows</h3>
+          <p class="scope">Generative vision and 3D motion</p>
+        </div>
+        <ul>
+          <li><strong>3D human motion.</strong> Unified multimodal interactive and reactive generation via rectified flow.</li>
+          <li><strong>Image restoration.</strong> Latent rectified flow and feature distillation for degraded scientific and natural images.</li>
+          <li><strong>Segmentation.</strong> Self-supervised domain adaptation and label-free student-teacher panoptic segmentation.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ==================== PUBLICATIONS ==================== -->
+    <section id="publications">
+      <h2>Publications</h2>
+
+      <div class="filters" role="group" aria-label="Filter publications by topic">
+        <button type="button" data-filter="all" aria-pressed="true">All<span class="count"></span></button>
+        <button type="button" data-filter="bio" aria-pressed="false">Virtual cells and bio-AI<span class="count"></span></button>
+        <button type="button" data-filter="neuro" aria-pressed="false">Neuroscience and clinical<span class="count"></span></button>
+        <button type="button" data-filter="vision" aria-pressed="false">Vision and flow<span class="count"></span></button>
+        <button type="button" data-filter="materials" aria-pressed="false">Nanomaterials<span class="count"></span></button>
+      </div>
+
+      <article class="pub" data-category="bio">
+        <div class="venue">NeurIPS <span class="year">2026</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:QIV2ME_5wuYC" target="_blank" rel="noopener">Spectral Adaptive Repositioning for Flow-Based Single-Cell Perturbation Modeling</a></h3>
+          <p class="authors"><strong>Verma, S.</strong>, Wang, M., Kadadi, S.D., Lanman, N.A., Mohammadi, S., Grama, A.</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="vision">
+        <div class="venue">ICLR <span class="year">2026</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:Se3iqnhoufwC" target="_blank" rel="noopener">Unified Multi-Modal Interactive &amp; Reactive 3D Motion Generation via Rectified Flow</a></h3>
+          <p class="authors">Gupta, P., <strong>Verma, S.</strong>, Grama, A., Bera, A.</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="bio">
+        <div class="venue">ISMB Workshop <span class="year">2026</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:YOwf2qJgpHMC" target="_blank" rel="noopener">Generating Joint Transcriptomic and Morphological Responses to Drug Perturbations</a></h3>
+          <p class="authors"><strong>Verma, S.</strong>, Wang, M., Wang, L., et al.</p>
+          <p class="detail">Preprint on bioRxiv</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="bio">
+        <div class="venue">ISMB Workshop <span class="year">2026</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:e5wmG9Sq2KIC" target="_blank" rel="noopener">Joint Modeling of Transcriptomic and Morphological Phenotypes for Generative Molecular Design</a></h3>
+          <p class="authors">Wang, M., <strong>Verma, S.</strong>, Prabantu, V.M., et al.</p>
+          <p class="detail">Preprint on bioRxiv</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="neuro">
+        <div class="venue">CCN <span class="year">2026</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:4TOpqqG69KYC" target="_blank" rel="noopener">Inverse Modeling of Auditory Cortical-Subcortical Dynamics from Scalp EEG Signals</a></h3>
+          <p class="authors"><strong>Verma, S.</strong>, Mukesh, A., Heinz, M.G., Grama, A.</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="bio">
+        <div class="venue">NeurIPS <span class="year">2025</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:0EnyYjriUFMC" target="_blank" rel="noopener">GeneFlow: Translation of Single-cell Gene Expression to Histopathological Images</a></h3>
+          <p class="authors">Wang, M., <strong>Verma, S.</strong>, Malusare, A., et al.</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="bio">
+        <div class="venue">bioRxiv <span class="year">2025</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:5nxA0vEk-isC" target="_blank" rel="noopener">AnnotateAnyCell: Open-Source AI Framework for Efficient Annotation in Digital Pathology</a></h3>
+          <p class="authors"><strong>Verma, S.</strong>, Malusare, A., Wang, M., et al.</p>
+          <p class="detail">Preprint</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="neuro">
+        <div class="venue">J. Neurophysiol. <span class="year">2025</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:8k81kl-MbHgC" target="_blank" rel="noopener">Unraveling the Dynamics of Seizure-Like Activity in Neuronal Networks using Machine Learning</a></h3>
+          <p class="authors">Mufti, S.J., <strong>Verma, S.</strong>, Martinez, J., et al.</p>
+          <p class="detail">Journal of Neurophysiology 134(6), 1969-1993</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="neuro">
+        <div class="venue">IEEE-EMBS BHI <span class="year">2025</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:hqOjcs7Dif8C" target="_blank" rel="noopener">Functional Clustering and Source-to-Sensor Reconstruction of Temporally Evoked Neural Features</a></h3>
+          <p class="authors">Mukesh, A., <strong>Verma, S.</strong>, Athreya, V.M., et al.</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="vision">
+        <div class="venue">arXiv cs.CV <span class="year">2023</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:Y0pCki6q_DkC" target="_blank" rel="noopener">Self-trained Panoptic Segmentation</a></h3>
+          <p class="authors"><strong>Verma, S.</strong></p>
+          <p class="detail">Master's thesis, EMBL Heidelberg</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="neuro">
+        <div class="venue">Can. J. Cardiol. <span class="year">2022</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:IjCSPb-OGe4C" target="_blank" rel="noopener">Semiautomated Database for Patients with Adult Congenital Heart Disease</a></h3>
+          <p class="authors"><strong>Verma, S.</strong>, Alkan, M., Deligianni, F., et al.</p>
+          <p class="detail">Canadian Journal of Cardiology 38(10), 1634-1640</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="neuro">
+        <div class="venue">arXiv cs.LG <span class="year">2022</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:UeHWp8X0CEIC" target="_blank" rel="noopener">Interpretable Machine Learning Models to Detect Arrhythmia Based on ECG Data</a></h3>
+          <p class="authors"><strong>Verma, S.</strong></p>
+          <p class="detail">Bachelor's thesis, University of Glasgow</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="materials">
+        <div class="venue">Nanotech. Environ. Eng. <span class="year">2018</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:qjMakFHDy7sC" target="_blank" rel="noopener">Nano-pyrite Seed Dressing: A Sustainable Design for NPK Equivalent Rice Production</a></h3>
+          <p class="authors">Das, C.K., Jangir, H., Kumar, J., <strong>Verma, S.</strong>, et al.</p>
+          <p class="detail">Nanotechnology for Environmental Engineering 3(1), 14</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="materials">
+        <div class="venue">Appl. Nanosci. <span class="year">2018</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:d1gkVwhDpl0C" target="_blank" rel="noopener">Sequential Entrapping of Li and S in a Conductivity Cage of N-doped Reduced Graphene Oxide Supercapacitor</a></h3>
+          <p class="authors">Jangir, H., Pandey, M., Jha, R., Dubey, A., <strong>Verma, S.</strong>, et al.</p>
+          <p class="detail">Applied Nanoscience 8(3), 379-393</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="materials">
+        <div class="venue">Mater. Renew. Sustain. Energy <span class="year">2018</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:2osOgNQ5qMEC" target="_blank" rel="noopener">Biocharring of Natural Fibers of Insect and Plant Origin for Carbon-based Charge Storage Nanomaterials</a></h3>
+          <p class="authors">Dubey, A., Jangir, H., <strong>Verma, S.</strong>, et al.</p>
+          <p class="detail">Materials for Renewable and Sustainable Energy 7(4), 20</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="materials">
+        <div class="venue">Biomed. Phys. Eng. Express <span class="year">2018</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:9yKSN-GCB0IC" target="_blank" rel="noopener">An Eco-friendly, Low-power Charge Storage Device from Bio-tolerable Nano Cerium Oxide Electrodes</a></h3>
+          <p class="authors">Dubey, A., Jangir, H., Pandey, M., Dubey, M.M., <strong>Verma, S.</strong>, et al.</p>
+          <p class="detail">Biomedical Physics &amp; Engineering Express 4(2), 025041</p>
+        </div>
+      </article>
+
+      <article class="pub" data-category="materials">
+        <div class="venue">RSC Advances <span class="year">2016</span></div>
+        <div>
+          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:u-x6o8ySG0sC" target="_blank" rel="noopener">The Seed Stimulant Effect of Nano Iron Pyrite is Compromised by Nano Cerium Oxide</a></h3>
+          <p class="authors">Das, C.K., Srivastava, G., Dubey, A., <strong>Verma, S.</strong>, et al.</p>
+          <p class="detail">RSC Advances 6(71), 67029-67038</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== BACKGROUND ==================== -->
+    <section id="background">
+      <h2>Background</h2>
+
+      <div class="row">
+        <div class="date">Jan 2024 - Present</div>
+        <div>
+          <h3>PhD, Computer Science</h3>
+          <div class="school">Purdue University, USA</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="date">2023</div>
+        <div>
+          <h3>MSc, Scientific Computing</h3>
+          <div class="school">Heidelberg University, Germany</div>
+          <div class="note">Specialization in Machine Learning and Bioscience</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="date">2021</div>
+        <div>
+          <h3>BSc, Computer Science &amp; Physics Honors</h3>
+          <div class="school">University of Glasgow, UK</div>
+          <div class="note">Specialization in Machine Learning</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="date">Tools</div>
+        <p>Python, PyTorch, JAX, scikit-learn, scikit-image, OpenCV, FIJI ImageJ, Napari, Slurm, CUDA, Git, Claude Code, Codex</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="wrap">
+    <div class="links">
+      <a href="mailto:verma198@purdue.edu">verma198@purdue.edu</a>
+      <a href="https://scholar.google.com/citations?user=Y68jXgIAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
+      <a href="https://www.linkedin.com/in/shourya-verma/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://twitter.com/flaczip" target="_blank" rel="noopener">X / Twitter</a>
     </div>
+    <p>&copy; 2026 Shourya Verma, West Lafayette, Indiana, United States</p>
   </footer>
 
   <script>
-    // Publication category filtering
-    const filterButtons = document.querySelectorAll(".filter-btn");
-    const pubItems = document.querySelectorAll(".pub-item");
+    (function () {
+      var root = document.documentElement;
+      var copy = document.getElementById("copy");
+      var filters = document.querySelectorAll(".filters button");
+      var pubs = document.querySelectorAll(".pub");
+      var timer = null;
 
-    filterButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const filter = btn.dataset.filter;
-        filterButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+      function readTheme() {
+        var theme = root.getAttribute("data-theme");
+        if (theme) return theme;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
 
-        pubItems.forEach((item) => {
-          if (filter === "all" || item.dataset.category === filter) {
-            item.classList.remove("hidden");
-          } else {
-            item.classList.add("hidden");
-          }
+      function toggleTheme() {
+        var theme = readTheme() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", theme);
+        try {
+          localStorage.setItem("theme", theme);
+        } catch (error) {}
+      }
+
+      function showCopyStatus(text) {
+        copy.textContent = text;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          copy.textContent = "Copy";
+        }, 1800);
+      }
+
+      async function copyEmail() {
+        try {
+          await navigator.clipboard.writeText("verma198@purdue.edu");
+          showCopyStatus("Copied");
+        } catch (error) {
+          showCopyStatus("Copy failed");
+        }
+      }
+
+      function filterPublications(filter) {
+        filters.forEach(function (button) {
+          button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+        });
+        pubs.forEach(function (pub) {
+          pub.hidden = filter !== "all" && pub.dataset.category !== filter;
+        });
+      }
+
+      filters.forEach(function (button) {
+        var filter = button.dataset.filter;
+        var matches = Array.from(pubs).filter(function (pub) {
+          return filter === "all" || pub.dataset.category === filter;
+        });
+        button.querySelector(".count").textContent = matches.length;
+        button.addEventListener("click", function () {
+          filterPublications(filter);
         });
       });
-    });
 
-    // Subtle scroll-spy for top navigation
-    const sections = document.querySelectorAll("section[id]");
-    const navLinks = document.querySelectorAll(".nav-links a");
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            navLinks.forEach((link) => {
-              link.classList.toggle(
-                "active",
-                link.getAttribute("href") === `#${entry.target.id}`
-              );
-            });
-          }
-        });
-      },
-      { rootMargin: "-30% 0px -60% 0px" }
-    );
-
-    sections.forEach((section) => observer.observe(section));
+      document.getElementById("toggle").addEventListener("click", toggleTheme);
+      copy.addEventListener("click", copyEmail);
+    })();
   </script>
 </body>
 </html>
