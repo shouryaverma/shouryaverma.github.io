@@ -1120,11 +1120,11 @@
         var SAND_CONFIG = {
           enabled: true,         // Set false to disable completely
           grainCount: 1900,      // Density along the harmonic curves (1200–2800)
-          restOpacityLight: 0.24,// Visibility of calm ridges on light theme (0–1)
-          restOpacityDark: 0.22, // Visibility of calm ridges on dark theme (0–1)
-          liftOpacityBoost: 0.16,// Extra contrast when grains lift in a tremor
+          restOpacityLight: 0.16,// Visibility of calm ridges on light theme (0–1)
+          restOpacityDark: 0.15, // Visibility of calm ridges on dark theme (0–1)
+          liftOpacityBoost: 0.11,// Extra contrast when grains lift in a tremor
           liftHeightPx: 5.5,     // Max vertical Dune-style levitation in pixels
-          centerSoften: 0.8     // Softness behind central text (1 = uniform everywhere)
+          centerSoften: 0     // Softness behind central text (1 = uniform everywhere)
         };
 
         var canvas = document.getElementById("sand-field");
@@ -1253,7 +1253,7 @@
                 vv: 0,
                 lift: 0,
                 ridgeSpread: (Math.random() - 0.5) * 0.0052, // Organic 2–3px sand ridge width
-                size: 0.95 + Math.random() * 0.55,
+                size: 1.8 + Math.random() * 1.1,
                 seed: Math.random(),
                 glint: Math.random() < 0.58
               };
@@ -1411,10 +1411,12 @@
             var drawY = cy + (g.v + ny * g.ridgeSpread) * scale;
 
             /* Gently soften behind central reading column on wide screens */
-            var normX = Math.abs((drawX - cx) / Math.max(cx, 1));
-            var columnFactor = width > 900
-              ? SAND_CONFIG.centerSoften + (1 - SAND_CONFIG.centerSoften) * Math.min(1, normX * normX * 1.4)
-              : 0.8;
+            var pad = Math.min(64, Math.max(28, width * 0.05));
+            var textHalf = Math.min(width, 1240) * 0.5 - pad + 8;
+            var edgeDist = Math.abs(drawX - cx) - textHalf;
+            var edgeFade = Math.min(1, Math.max(0, edgeDist / 56));
+            var columnFactor = SAND_CONFIG.centerSoften + (1 - SAND_CONFIG.centerSoften) * edgeFade * edgeFade;
+            if (columnFactor < 0.01) continue;
 
             /* Hide rare grains momentarily stuck far from any curve so there's zero stray dirt */
             var curveLock = Math.max(0, 1 - Math.abs(f.val) * 1.85);
@@ -1426,14 +1428,19 @@
             var alpha = (restAlpha * visibility + g.lift * SAND_CONFIG.liftOpacityBoost) * columnFactor;
 
             /* Soft ground shadow directly beneath levitating sand grains */
+            var r = s * 0.5;
             if (liftPx > 0.6) {
               ctx.fillStyle = "rgba(" + palette.ink + "," + (g.lift * shadowAlphaMax * columnFactor).toFixed(3) + ")";
-              ctx.fillRect(drawX - s * 0.4, drawY + 0.5, s * 0.85, s * 0.85);
+              ctx.beginPath();
+              ctx.arc(drawX, drawY + 0.8, r * 0.85, 0, PI * 2);
+              ctx.fill();
             }
-
+            
             var rgb = (g.glint && g.lift > 0.22) ? palette.accent : palette.ink;
             ctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
-            ctx.fillRect(drawX - s * 0.5, drawY - liftPx - s * 0.5, s, s);
+            ctx.beginPath();
+            ctx.arc(drawX, drawY - liftPx, r, 0, PI * 2);
+            ctx.fill();
           }
         }
 
