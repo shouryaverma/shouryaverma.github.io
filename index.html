@@ -14,6 +14,7 @@
   <!-- Apply a saved theme before first paint. With no saved theme, CSS follows the system setting. -->
   <script>
     (function () {
+      document.documentElement.classList.add("js-motion");
       try {
         var theme = localStorage.getItem("theme");
         if (theme === "light" || theme === "dark") {
@@ -37,6 +38,8 @@
       --toggle-label: "Dark";
 
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --scroll-progress: 0;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -78,15 +81,32 @@
       line-height: 1.65;
     }
 
+    ::selection {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    /* Smooth cross-fade only when the user clicks the theme toggle */
+    .theme-transition,
+    .theme-transition *,
+    .theme-transition *::before,
+    .theme-transition *::after {
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease !important;
+    }
+
     a {
       color: inherit;
       text-decoration: underline;
       text-decoration-color: var(--line);
       text-decoration-thickness: 1px;
       text-underline-offset: 3px;
+      transition: color 0.2s ease, text-decoration-color 0.2s ease, text-underline-offset 0.2s var(--ease-out);
     }
 
-    a:hover { color: var(--accent); text-decoration-color: currentColor; }
+    a:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+      text-underline-offset: 4px;
+    }
 
     button {
       font: inherit;
@@ -114,7 +134,25 @@
       top: 0;
       z-index: 10;
       background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
+    }
+
+    /* Hairline reading progress indicator */
+    header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(var(--scroll-progress));
+      transform-origin: left center;
+      pointer-events: none;
+      will-change: transform;
     }
 
     header .wrap {
@@ -127,11 +165,41 @@
       font-size: 0.875rem;
     }
 
-    header a { text-decoration: none; color: var(--ink-muted); }
+    header a {
+      position: relative;
+      text-decoration: none;
+      color: var(--ink-muted);
+    }
 
-    .toggle { color: var(--ink-muted); min-width: 40px; text-align: right; margin-left: auto; }
+    /* Active section underline indicator */
+    header a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1.5px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.28s var(--ease-out);
+    }
+
+    header a[aria-current="location"]::after {
+      transform: scaleX(1);
+    }
+
+    .toggle {
+      color: var(--ink-muted);
+      min-width: 40px;
+      text-align: right;
+      margin-left: auto;
+      transition: color 0.2s ease, transform 0.18s var(--ease-out);
+    }
+
     .toggle::before { content: var(--toggle-label); }
     .toggle:hover { color: var(--accent); }
+    .toggle:active { transform: scale(0.95); }
 
     /* ==================== INTRO ==================== */
     .intro { padding-top: 56px; padding-bottom: 8px; }
@@ -169,11 +237,16 @@
       margin-left: 8px;
       font-size: 0.8rem;
       color: var(--ink-muted);
+      transition: color 0.2s ease, transform 0.18s var(--ease-out);
     }
 
     .copy:hover { color: var(--accent); }
+    .copy:active { transform: scale(0.94); }
+    .copy.is-copied { color: var(--accent); }
 
     .facts {
+      position: relative;
+      overflow: hidden;
       display: grid;
       grid-template-columns: 116px 1fr;
       gap: 12px 20px;
@@ -185,6 +258,22 @@
       line-height: 1.55;
     }
 
+    /* Subtle pointer-following paper sheen on the facts card */
+    .facts::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in srgb, var(--accent) 7%, transparent),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .facts dt, .facts dd { position: relative; z-index: 1; }
     .facts dt { color: var(--ink-muted); font-weight: 500; }
     .facts dd { color: var(--ink); }
 
@@ -202,11 +291,29 @@
 
     /* ==================== RESEARCH ==================== */
     .direction, .pub, .row {
+      position: relative;
       display: grid;
       grid-template-columns: clamp(140px, 18vw, 230px) 1fr;
       gap: 8px 24px;
       padding: 22px 0;
       border-bottom: 1px solid var(--line);
+    }
+
+    /* Left gutter reading-rail accent on hover */
+    .direction::before, .pub::before, .row::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+      opacity: 0;
+      transform: scaleY(0.25);
+      transform-origin: top center;
+      transition: transform 0.3s var(--ease-out), opacity 0.25s ease;
+      pointer-events: none;
     }
 
     h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
@@ -240,9 +347,15 @@
       border-radius: 999px;
       font-size: 0.825rem;
       color: var(--ink-secondary);
+      transition:
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        color 0.22s ease,
+        transform 0.2s var(--ease-out);
     }
 
     .filters button:hover { border-color: var(--ink-muted); }
+    .filters button:active { transform: scale(0.97); }
 
     .filters button[aria-pressed="true"] {
       background: var(--ink);
@@ -309,11 +422,113 @@
       width: 48px;
       height: 2px;
       background: var(--accent);
+      transform-origin: left center;
+      transition: transform 0.55s var(--ease-out);
     }
 
     .filters button[aria-pressed="true"] {
       background: var(--accent);
       border-color: var(--accent);
+    }
+
+    /* ==================== SUBTLE MOTION & READING FOCUS ==================== */
+    @keyframes introRise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pubFilterIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Above-the-fold gentle cascade on load */
+    .js-motion .intro > * {
+      opacity: 0;
+      animation: introRise 0.55s var(--ease-out) forwards;
+    }
+    .js-motion .intro > :nth-child(1) { animation-delay: 0.03s; }
+    .js-motion .intro > :nth-child(2) { animation-delay: 0.08s; }
+    .js-motion .intro > :nth-child(3) { animation-delay: 0.14s; }
+    .js-motion .intro > :nth-child(4) { animation-delay: 0.20s; }
+    .js-motion .intro > :nth-child(5) { animation-delay: 0.25s; }
+    .js-motion .intro > :nth-child(6) { animation-delay: 0.30s; }
+
+    /* Scroll-triggered reveals */
+    .js-motion .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.48s var(--ease-out), transform 0.48s var(--ease-out);
+    }
+
+    .js-motion .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Section heading accent rule draws outward when section enters view */
+    .js-motion section h2::after {
+      transform: scaleX(0);
+    }
+
+    .js-motion section.is-inview h2::after {
+      transform: scaleX(1);
+    }
+
+    /* Publication filter re-entry animation */
+    .pub.is-filtering {
+      animation: pubFilterIn 0.32s var(--ease-out) backwards;
+      animation-delay: var(--stagger, 0ms);
+    }
+
+    /* Desktop pointer-only hover polish */
+    @media (hover: hover) and (pointer: fine) {
+      .facts:hover::before { opacity: 1; }
+
+      .filters button:hover { transform: translateY(-1px); }
+
+      .direction:hover::before,
+      .pub:hover::before,
+      .row:hover::before {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+
+      /* Editorial reading spotlight: softly dim neighboring publications while scanning one */
+      #publications .pub {
+        transition: opacity 0.26s ease, transform 0.48s var(--ease-out);
+      }
+
+      #publications:has(.pub:hover) .pub.is-visible:not(:hover),
+      html:not(.js-motion) #publications:has(.pub:hover) .pub:not(:hover) {
+        opacity: 0.56;
+      }
+
+      .pub > div:last-child,
+      .direction > ul,
+      .row > div:last-child,
+      .row > p {
+        transition: transform 0.28s var(--ease-out);
+      }
+
+      .pub:hover > div:last-child,
+      .direction:hover > ul,
+      .row:hover > div:last-child,
+      .row:hover > p {
+        transform: translateX(3px);
+      }
     }
 
     /* ==================== SMALL SCREENS ==================== */
@@ -325,11 +540,30 @@
       .facts dd { margin-bottom: 12px; }
       .facts dd:last-child { margin-bottom: 0; }
       .direction, .pub, .row { grid-template-columns: 1fr; gap: 8px; }
+      .direction::before, .pub::before, .row::before { left: -10px; }
       .year { display: inline; margin-left: 6px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
+
+      .js-motion .intro > *,
+      .pub.is-filtering {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .js-motion .reveal,
+      .js-motion section h2::after {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
     }
 
     /* ==================== PRINT ==================== */
@@ -349,9 +583,11 @@
       body { font-size: 10.5pt; line-height: 1.45; }
       header, .filters, .copy { display: none; }
       .facts { padding: 0; }
+      .facts::before, .direction::before, .pub::before, .row::before { display: none; }
       section { padding-top: 24px; }
       .pub[hidden] { display: grid !important; }
       .direction, .pub, .row { break-inside: avoid; }
+      .js-motion .intro > *, .js-motion .reveal { opacity: 1 !important; transform: none !important; }
       a { text-decoration: none; }
     }
   </style>
@@ -667,7 +903,15 @@
       var copy = document.getElementById("copy");
       var filters = document.querySelectorAll(".filters button");
       var pubs = document.querySelectorAll(".pub");
+      var facts = document.querySelector(".facts");
+      var navLinks = Array.from(document.querySelectorAll('header a[href^="#"]'));
+      var trackedSections = navLinks
+        .map(function (link) { return document.querySelector(link.getAttribute("href")); })
+        .filter(Boolean);
       var timer = null;
+      var themeTimer = null;
+      var scrollRaf = null;
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       function readTheme() {
         var theme = root.getAttribute("data-theme");
@@ -677,26 +921,35 @@
 
       function toggleTheme() {
         var theme = readTheme() === "dark" ? "light" : "dark";
+        if (!reducedMotion) {
+          root.classList.add("theme-transition");
+          clearTimeout(themeTimer);
+          themeTimer = setTimeout(function () {
+            root.classList.remove("theme-transition");
+          }, 320);
+        }
         root.setAttribute("data-theme", theme);
         try {
           localStorage.setItem("theme", theme);
         } catch (error) {}
       }
 
-      function showCopyStatus(text) {
+      function showCopyStatus(text, copied) {
         copy.textContent = text;
+        copy.classList.toggle("is-copied", Boolean(copied));
         clearTimeout(timer);
         timer = setTimeout(function () {
           copy.textContent = "Copy";
+          copy.classList.remove("is-copied");
         }, 1800);
       }
 
       async function copyEmail() {
         try {
           await navigator.clipboard.writeText("verma198 at purdue dot edu");
-          showCopyStatus("Copied");
+          showCopyStatus("Copied", true);
         } catch (error) {
-          showCopyStatus("Copy failed");
+          showCopyStatus("Copy failed", false);
         }
       }
 
@@ -704,9 +957,24 @@
         filters.forEach(function (button) {
           button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
         });
+
+        var visibleIndex = 0;
         pubs.forEach(function (pub) {
-          pub.hidden = filter !== "all" && pub.dataset.category !== filter;
+          var show = filter === "all" || pub.dataset.category === filter;
+          pub.hidden = !show;
+          pub.classList.remove("is-filtering");
+          if (show) {
+            pub.classList.add("is-visible");
+            if (!reducedMotion) {
+              pub.style.setProperty("--stagger", Math.min(visibleIndex, 10) * 18 + "ms");
+              void pub.offsetWidth;
+              pub.classList.add("is-filtering");
+            }
+            visibleIndex++;
+          }
         });
+
+        updateScrollState();
       }
 
       filters.forEach(function (button) {
@@ -719,6 +987,92 @@
           filterPublications(filter);
         });
       });
+
+      /* Reading progress bar + active section scroll-spy */
+      function updateScrollState() {
+        var doc = document.documentElement;
+        var maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
+        var progress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+        root.style.setProperty("--scroll-progress", progress.toFixed(4));
+
+        var activeId = "";
+        if (window.innerHeight + window.scrollY >= doc.scrollHeight - 24) {
+          activeId = "contact";
+        } else {
+          var threshold = window.scrollY + 120;
+          trackedSections.forEach(function (el) {
+            if (el.offsetTop <= threshold) {
+              activeId = el.id;
+            }
+          });
+        }
+
+        navLinks.forEach(function (link) {
+          var isActive = activeId && link.getAttribute("href") === "#" + activeId;
+          if (isActive) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function onScroll() {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(function () {
+          scrollRaf = null;
+          updateScrollState();
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      updateScrollState();
+
+      /* Subtle pointer sheen on the facts card */
+      if (facts && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        facts.addEventListener("pointermove", function (event) {
+          var rect = facts.getBoundingClientRect();
+          facts.style.setProperty("--mx", (event.clientX - rect.left) + "px");
+          facts.style.setProperty("--my", (event.clientY - rect.top) + "px");
+        }, { passive: true });
+      }
+
+      /* Scroll-triggered reveals for sections and items */
+      var sections = document.querySelectorAll("section");
+      var revealTargets = document.querySelectorAll(".direction, .pub, .row");
+
+      if ("IntersectionObserver" in window && !reducedMotion) {
+        var sectionObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-inview");
+              sectionObserver.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
+
+        sections.forEach(function (section) {
+          sectionObserver.observe(section);
+        });
+
+        var itemObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              itemObserver.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+
+        revealTargets.forEach(function (el) {
+          el.classList.add("reveal");
+          itemObserver.observe(el);
+        });
+      } else {
+        sections.forEach(function (section) { section.classList.add("is-inview"); });
+        revealTargets.forEach(function (el) { el.classList.add("is-visible"); });
+      }
 
       document.getElementById("toggle").addEventListener("click", toggleTheme);
       copy.addEventListener("click", copyEmail);
