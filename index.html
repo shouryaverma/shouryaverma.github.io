@@ -1120,11 +1120,11 @@
         var SAND_CONFIG = {
           enabled: true,         // Set false to disable completely
           grainCount: 1900,      // Density along the harmonic curves (1200–2800)
-          restOpacityLight: 0.14,// Visibility of calm ridges on light theme (0–1)
-          restOpacityDark: 0.13, // Visibility of calm ridges on dark theme (0–1)
+          restOpacityLight: 0.24,// Visibility of calm ridges on light theme (0–1)
+          restOpacityDark: 0.22, // Visibility of calm ridges on dark theme (0–1)
           liftOpacityBoost: 0.16,// Extra contrast when grains lift in a tremor
           liftHeightPx: 5.5,     // Max vertical Dune-style levitation in pixels
-          centerSoften: 0.62     // Softness behind central text (1 = uniform everywhere)
+          centerSoften: 0.8     // Softness behind central text (1 = uniform everywhere)
         };
 
         var canvas = document.getElementById("sand-field");
@@ -1318,13 +1318,13 @@
             if (waveRadius > 1.35) waveStrength = 0;
           }
 
-          tremor *= Math.pow(0.14, dt);
-          pointer.energy *= Math.pow(0.06, dt);
+          tremor *= Math.pow(0.02, dt);
+          pointer.energy *= Math.pow(0.004, dt);
 
           var cx = width * 0.5;
           var cy = height * 0.5;
           var maxDist = Math.hypot(halfU, halfV);
-          var damping = Math.pow(0.018, dt);
+          var damping = Math.pow(0.003, dt);
 
           var restAlpha = palette.isDark ? SAND_CONFIG.restOpacityDark : SAND_CONFIG.restOpacityLight;
           var shadowAlphaMax = palette.isDark ? 0.08 : 0.07;
@@ -1362,11 +1362,11 @@
             }
 
             /* Combined local ground vibration */
-            var localShake = Math.min(1, ringHit * 0.9 + cursorHit * 0.95 + tremor * 0.45 + morphing * 0.65);
+            var localShake = Math.min(1, ringHit * 0.9 + cursorHit * 0.45 + tremor * 0.45 + morphing * 0.65);
 
             /* Strong spring-like projection back onto the exact Chladni nodal ridge */
             var newtonStep = f.val / (gradLen * gradLen + 0.35);
-            var pullStrength = Math.min(1, dt * (8.5 + localShake * 6));
+            var pullStrength = Math.min(1, dt * (15 + localShake * 6));
             var du = -newtonStep * f.gx * pullStrength;
             var dv = -newtonStep * f.gy * pullStrength;
 
@@ -1383,10 +1383,10 @@
 
             /* Fine dry-sand micro-vibration perpendicular to the ridge when excited */
             if (localShake > 0.03) {
-              var amp = localShake * 0.0022 * (0.6 + g.seed * 0.8);
-              var vibSign = Math.sin(clock * 46 + g.seed * 60);
-              g.vu += nx * vibSign * amp + (Math.random() - 0.5) * amp * 0.45;
-              g.vv += ny * vibSign * amp + (Math.random() - 0.5) * amp * 0.45;
+              var amp = localShake * 0.0008 * (0.6 + g.seed * 0.8);
+              var vibSign = Math.sin(clock * 16 + g.seed * 60);
+              g.vu += nx * vibSign * amp + (Math.random() - 0.5) * amp * 0.12;
+              g.vv += ny * vibSign * amp + (Math.random() - 0.5) * amp * 0.12;
             }
 
             g.vu *= damping;
@@ -1403,7 +1403,7 @@
             /* Dune-style vertical levitation off the surface while vibrating or traveling */
             var offCurve = Math.min(1, Math.abs(f.val) * 1.6);
             var targetLift = Math.min(1, localShake * 0.9 + offCurve * 0.75);
-            var liftSpeed = targetLift > g.lift ? 11 : 4.2;
+            var liftSpeed = targetLift > g.lift ? 5.5 : 10;
             g.lift += (targetLift - g.lift) * Math.min(1, dt * liftSpeed);
 
             /* Organic narrow ridge thickness perpendicular to the nodal line */
@@ -1474,7 +1474,7 @@
           window.addEventListener("pointermove", function (event) {
             pointer.x = event.clientX;
             pointer.y = event.clientY;
-            pointer.energy = Math.min(1, pointer.energy + 0.38);
+            pointer.energy = Math.min(0.6, pointer.energy + 0.12);
           }, { passive: true });
         }
 
