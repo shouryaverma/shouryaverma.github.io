@@ -1119,12 +1119,12 @@
       (function initSandField() {
         var SAND_CONFIG = {
           enabled: true,         // Set false to disable completely
-          grainCount: 3500,      // Density along the harmonic curves (1200–2800)
+          grainCount: 5000,      // Density along the harmonic curves (1200–2800)
           restOpacityLight: 0.16,// Visibility of calm ridges on light theme (0–1)
           restOpacityDark: 0.15, // Visibility of calm ridges on dark theme (0–1)
           liftOpacityBoost: 0.11,// Extra contrast when grains lift in a tremor
           liftHeightPx: 5.5,     // Max vertical Dune-style levitation in pixels
-          centerSoften: 0     // Softness behind central text (1 = uniform everywhere)
+          centerSoften: 0.2     // Softness behind central text (1 = uniform everywhere)
         };
 
         var canvas = document.getElementById("sand-field");
