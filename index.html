@@ -206,6 +206,10 @@
       transition: transform 0.28s var(--ease-out);
     }
 
+    header a[aria-current="location"] {
+      color: var(--ink);
+    }
+
     header a[aria-current="location"]::after {
       transform: scaleX(1);
     }
@@ -298,16 +302,134 @@
     .facts dt { color: var(--ink-muted); font-weight: 500; }
     .facts dd { color: var(--ink); }
 
-    /* ==================== SECTIONS ==================== */
-    section { padding-top: 56px; scroll-margin-top: 16px; }
+    /* ==================== ACCORDION SECTIONS ==================== */
+    .sections-stack {
+      margin-top: 44px;
+    }
+
+    section.accordion {
+      padding-top: 0;
+      scroll-margin-top: 64px;
+    }
 
     h2 {
+      position: relative;
       font-size: 1.5rem;
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: -0.02em;
-      padding-bottom: 10px;
       border-bottom: 1px solid var(--line);
+    }
+
+    h2::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 48px;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.45s var(--ease-out);
+      pointer-events: none;
+    }
+
+    section.accordion:hover h2::after {
+      transform: scaleX(0.55);
+    }
+
+    section.accordion.is-open h2::after {
+      transform: scaleX(1);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 0 16px;
+      text-align: left;
+      color: inherit;
+      transition: color 0.2s ease;
+    }
+
+    .accordion-trigger:hover {
+      color: var(--ink);
+    }
+
+    section.accordion.is-open .accordion-trigger {
+      color: var(--accent);
+    }
+
+    .accordion-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+    }
+
+    .accordion-hint {
+      font-size: 0.825rem;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.2s ease;
+    }
+
+    .accordion-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      color: var(--ink-muted);
+      transition: transform 0.35s var(--ease-out), color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .accordion-trigger:hover .accordion-icon,
+    section.accordion.is-open .accordion-icon {
+      color: var(--accent);
+    }
+
+    section.accordion.is-open .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .section-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.42s var(--ease-out),
+        opacity 0.28s ease,
+        visibility 0s linear 0.42s;
+    }
+
+    section.accordion.is-open .section-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition:
+        grid-template-rows 0.42s var(--ease-out),
+        opacity 0.34s ease 0.06s,
+        visibility 0s linear 0s;
+    }
+
+    .section-panel-inner {
+      overflow: hidden;
+      min-height: 0;
+      /* Keep the -14px left gutter reading rail visible on hover */
+      margin-left: -18px;
+      padding-left: 18px;
+    }
+
+    section.accordion.is-open .section-panel-inner {
+      padding-bottom: 16px;
     }
 
     /* ==================== RESEARCH ==================== */
@@ -433,20 +555,6 @@
     /* ==================== ACCENT ==================== */
     .role, .venue, h2, .facts dt, .direction h3 { color: var(--accent); }
 
-    h2 { position: relative; }
-
-    h2::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -1px;
-      width: 48px;
-      height: 2px;
-      background: var(--accent);
-      transform-origin: left center;
-      transition: transform 0.55s var(--ease-out);
-    }
-
     .filters button[aria-pressed="true"] {
       background: var(--accent);
       border-color: var(--accent);
@@ -464,7 +572,7 @@
       }
     }
 
-    @keyframes pubFilterIn {
+    @keyframes itemRevealIn {
       from {
         opacity: 0;
         transform: translateY(6px);
@@ -487,30 +595,11 @@
     .js-motion .intro > :nth-child(5) { animation-delay: 0.25s; }
     .js-motion .intro > :nth-child(6) { animation-delay: 0.30s; }
 
-    /* Scroll-triggered reveals */
-    .js-motion .reveal {
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.48s var(--ease-out), transform 0.48s var(--ease-out);
-    }
-
-    .js-motion .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Section heading accent rule draws outward when section enters view */
-    .js-motion section h2::after {
-      transform: scaleX(0);
-    }
-
-    .js-motion section.is-inview h2::after {
-      transform: scaleX(1);
-    }
-
-    /* Publication filter re-entry animation */
-    .pub.is-filtering {
-      animation: pubFilterIn 0.32s var(--ease-out) backwards;
+    /* Dropdown open & publication filter re-entry animation */
+    .direction.is-entering,
+    .pub.is-entering,
+    .row.is-entering {
+      animation: itemRevealIn 0.32s var(--ease-out) backwards;
       animation-delay: var(--stagger, 0ms);
     }
 
@@ -532,8 +621,7 @@
         transition: opacity 0.26s ease, transform 0.48s var(--ease-out);
       }
 
-      #publications:has(.pub:hover) .pub.is-visible:not(:hover),
-      html:not(.js-motion) #publications:has(.pub:hover) .pub:not(:hover) {
+      #publications.is-open:has(.pub:hover) .pub:not(:hover) {
         opacity: 0.56;
       }
 
@@ -560,6 +648,9 @@
       .facts { grid-template-columns: 1fr; gap: 2px; padding: 18px; }
       .facts dd { margin-bottom: 12px; }
       .facts dd:last-child { margin-bottom: 0; }
+      .sections-stack { margin-top: 32px; }
+      .accordion-trigger { padding: 16px 0 14px; }
+      .accordion-hint { font-size: 0.78rem; }
       .direction, .pub, .row { grid-template-columns: 1fr; gap: 8px; }
       .direction::before, .pub::before, .row::before { left: -10px; }
       .year { display: inline; margin-left: 6px; }
@@ -571,17 +662,12 @@
       .sand-field { display: none; }
 
       .js-motion .intro > *,
-      .pub.is-filtering {
+      .direction.is-entering,
+      .pub.is-entering,
+      .row.is-entering {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
-      }
-
-      .js-motion .reveal,
-      .js-motion section h2::after {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
       }
 
       *, *::before, *::after {
@@ -604,13 +690,21 @@
       }
 
       body { font-size: 10.5pt; line-height: 1.45; }
-      .sand-field, header, .filters, .copy { display: none; }
+      .sand-field, header, .filters, .copy, .accordion-meta { display: none; }
       .facts { padding: 0; }
       .facts::before, .direction::before, .pub::before, .row::before { display: none; }
-      section { padding-top: 24px; }
+      .sections-stack { margin-top: 24px; }
+      section.accordion { padding-top: 16px; }
+      .accordion-trigger { padding: 0 0 8px; }
+      .section-panel {
+        grid-template-rows: 1fr !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      .section-panel-inner { margin-left: 0; padding-left: 0; }
       .pub[hidden] { display: grid !important; }
       .direction, .pub, .row { break-inside: avoid; }
-      .js-motion .intro > *, .js-motion .reveal { opacity: 1 !important; transform: none !important; }
+      .js-motion .intro > * { opacity: 1 !important; transform: none !important; }
       a { text-decoration: none; }
     }
   </style>
@@ -660,254 +754,304 @@
       </dl>
     </div>
 
-    <!-- ==================== RESEARCH ==================== -->
-    <section id="research">
-      <h2>Research</h2>
+    <div class="sections-stack">
+      <!-- ==================== RESEARCH ==================== -->
+      <section id="research" class="accordion">
+        <h2>
+          <button type="button" class="accordion-trigger" id="trigger-research" aria-expanded="false" aria-controls="panel-research">
+            <span>Research</span>
+            <span class="accordion-meta">
+              <span class="accordion-hint">3 areas</span>
+              <span class="accordion-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 6L8 10.5L12.5 6"/>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </h2>
 
-      <article class="direction">
-        <div>
-          <h3>Virtual cells and oncology</h3>
-          <p class="scope">Multimodal cellular and molecular modeling</p>
+        <div class="section-panel" id="panel-research" role="region" aria-labelledby="trigger-research" inert>
+          <div class="section-panel-inner">
+            <article class="direction">
+              <div>
+                <h3>Virtual cells and oncology</h3>
+                <p class="scope">Multimodal cellular and molecular modeling</p>
+              </div>
+              <ul>
+                <li><strong>Perturbation modeling.</strong> Flow-based single-cell perturbation modeling and spectral adaptive repositioning.</li>
+                <li><strong>GeneFlow.</strong> Cross-modal translation between single-cell gene expression and histopathology.</li>
+                <li><strong>Molecular design.</strong> Joint transcriptomic and morphological response generation for inverse design.</li>
+                <li><strong>AnnotateAnyCell.</strong> Open-source semi-supervised annotation framework for digital pathology.</li>
+              </ul>
+            </article>
+
+            <article class="direction">
+              <div>
+                <h3>Neural dynamics</h3>
+                <p class="scope">Computational neuroscience and clinical AI</p>
+              </div>
+              <ul>
+                <li><strong>Auditory inverse modeling.</strong> Cortical-subcortical dynamics from scalp EEG via joint PSD networks.</li>
+                <li><strong>Evoked features.</strong> Source-to-sensor reconstruction and functional clustering of temporally evoked neural features.</li>
+                <li><strong>Brain organoids.</strong> Unsupervised machine learning analysis of seizure-like network dynamics.</li>
+                <li><strong>fMRI and clinical systems.</strong> Multimodal fMRI and visual-cortical representation modeling, and clinical decision systems.</li>
+              </ul>
+            </article>
+
+            <article class="direction">
+              <div>
+                <h3>Generative flows</h3>
+                <p class="scope">Generative vision and 3D motion</p>
+              </div>
+              <ul>
+                <li><strong>3D human motion.</strong> Unified multimodal interactive and reactive generation via rectified flow.</li>
+                <li><strong>Restoration</strong> Latent rectified flow and feature distillation for degraded image restoration.</li>
+                <li><strong>Segmentation.</strong> Self-supervised domain adaptation and label-free student-teacher panoptic segmentation.</li>
+              </ul>
+            </article>
+          </div>
         </div>
-        <ul>
-          <li><strong>Perturbation modeling.</strong> Flow-based single-cell perturbation modeling and spectral adaptive repositioning.</li>
-          <li><strong>GeneFlow.</strong> Cross-modal translation between single-cell gene expression and histopathology.</li>
-          <li><strong>Molecular design.</strong> Joint transcriptomic and morphological response generation for inverse design.</li>
-          <li><strong>AnnotateAnyCell.</strong> Open-source semi-supervised annotation framework for digital pathology.</li>
-        </ul>
-      </article>
+      </section>
 
-      <article class="direction">
-        <div>
-          <h3>Neural dynamics</h3>
-          <p class="scope">Computational neuroscience and clinical AI</p>
+      <!-- ==================== PUBLICATIONS ==================== -->
+      <section id="publications" class="accordion">
+        <h2>
+          <button type="button" class="accordion-trigger" id="trigger-publications" aria-expanded="false" aria-controls="panel-publications">
+            <span>Publications</span>
+            <span class="accordion-meta">
+              <span class="accordion-hint" id="pub-total-hint"></span>
+              <span class="accordion-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 6L8 10.5L12.5 6"/>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </h2>
+
+        <div class="section-panel" id="panel-publications" role="region" aria-labelledby="trigger-publications" inert>
+          <div class="section-panel-inner">
+            <div class="filters" role="group" aria-label="Filter publications by topic">
+              <button type="button" data-filter="all" aria-pressed="true">All<span class="count"></span></button>
+              <button type="button" data-filter="bio" aria-pressed="false">Virtual cells and bio-AI<span class="count"></span></button>
+              <button type="button" data-filter="neuro" aria-pressed="false">Neuroscience and clinical<span class="count"></span></button>
+              <button type="button" data-filter="vision" aria-pressed="false">Vision and flow<span class="count"></span></button>
+              <button type="button" data-filter="materials" aria-pressed="false">Nanomaterials<span class="count"></span></button>
+            </div>
+
+            <article class="pub" data-category="bio">
+              <div class="venue">NeurIPS <span class="year">2026</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:QIV2ME_5wuYC" target="_blank" rel="noopener">Spectral Adaptive Repositioning for Flow-Based Single-Cell Perturbation Modeling</a></h3>
+                <p class="authors"><strong>Verma, S.</strong>, Wang, M., Kadadi, S.D., Lanman, N.A., Mohammadi, S., Grama, A.</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="vision">
+              <div class="venue">ICLR <span class="year">2026</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:Se3iqnhoufwC" target="_blank" rel="noopener">Unified Multi-Modal Interactive &amp; Reactive 3D Motion Generation via Rectified Flow</a></h3>
+                <p class="authors">Gupta, P., <strong>Verma, S.</strong>, Grama, A., Bera, A.</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="bio">
+              <div class="venue">ISMB Workshop <span class="year">2026</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:YOwf2qJgpHMC" target="_blank" rel="noopener">Generating Joint Transcriptomic and Morphological Responses to Drug Perturbations</a></h3>
+                <p class="authors"><strong>Verma, S.</strong>, Wang, M., Wang, L., et al.</p>
+                <p class="detail">Preprint on bioRxiv</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="bio">
+              <div class="venue">ISMB Workshop <span class="year">2026</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:e5wmG9Sq2KIC" target="_blank" rel="noopener">Joint Modeling of Transcriptomic and Morphological Phenotypes for Generative Molecular Design</a></h3>
+                <p class="authors">Wang, M., <strong>Verma, S.</strong>, Prabantu, V.M., et al.</p>
+                <p class="detail">Preprint on bioRxiv</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="neuro">
+              <div class="venue">CCN <span class="year">2026</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:4TOpqqG69KYC" target="_blank" rel="noopener">Inverse Modeling of Auditory Cortical-Subcortical Dynamics from Scalp EEG Signals</a></h3>
+                <p class="authors"><strong>Verma, S.</strong>, Mukesh, A., Heinz, M.G., Grama, A.</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="bio">
+              <div class="venue">NeurIPS <span class="year">2025</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:0EnyYjriUFMC" target="_blank" rel="noopener">GeneFlow: Translation of Single-cell Gene Expression to Histopathological Images</a></h3>
+                <p class="authors">Wang, M., <strong>Verma, S.</strong>, Malusare, A., et al.</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="bio">
+              <div class="venue">bioRxiv <span class="year">2025</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:5nxA0vEk-isC" target="_blank" rel="noopener">AnnotateAnyCell: Open-Source AI Framework for Efficient Annotation in Digital Pathology</a></h3>
+                <p class="authors"><strong>Verma, S.</strong>, Malusare, A., Wang, M., et al.</p>
+                <p class="detail">Preprint</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="neuro">
+              <div class="venue">J. Neurophysiol. <span class="year">2025</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:8k81kl-MbHgC" target="_blank" rel="noopener">Unraveling the Dynamics of Seizure-Like Activity in Neuronal Networks using Machine Learning</a></h3>
+                <p class="authors">Mufti, S.J., <strong>Verma, S.</strong>, Martinez, J., et al.</p>
+                <p class="detail">Journal of Neurophysiology 134(6), 1969-1993</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="neuro">
+              <div class="venue">IEEE-EMBS BHI <span class="year">2025</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:hqOjcs7Dif8C" target="_blank" rel="noopener">Functional Clustering and Source-to-Sensor Reconstruction of Temporally Evoked Neural Features</a></h3>
+                <p class="authors">Mukesh, A., <strong>Verma, S.</strong>, Athreya, V.M., et al.</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="vision">
+              <div class="venue">arXiv cs.CV <span class="year">2025</span></div>
+              <div>
+                <h3><a href="https://arxiv.org/abs/2509.23480" target="_blank" rel="noopener">RestoRect: Degraded Image Restoration via Latent Rectified Flow &amp; Feature Distillation</a></h3>
+                <p class="authors"><strong>Verma, S.</strong>, Wang, M., Lanman, N.A., Grama, A.</p>
+                <p class="detail">Preprint (arXiv:2509.23480, revised Oct 2026)</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="vision">
+              <div class="venue">arXiv cs.CV <span class="year">2023</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:Y0pCki6q_DkC" target="_blank" rel="noopener">Self-trained Panoptic Segmentation</a></h3>
+                <p class="authors"><strong>Verma, S.</strong></p>
+                <p class="detail">Master's thesis, EMBL Heidelberg</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="neuro">
+              <div class="venue">Can. J. Cardiol. <span class="year">2022</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:IjCSPb-OGe4C" target="_blank" rel="noopener">Semiautomated Database for Patients with Adult Congenital Heart Disease</a></h3>
+                <p class="authors"><strong>Verma, S.</strong>, Alkan, M., Deligianni, F., et al.</p>
+                <p class="detail">Canadian Journal of Cardiology 38(10), 1634-1640</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="neuro">
+              <div class="venue">arXiv cs.LG <span class="year">2022</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:UeHWp8X0CEIC" target="_blank" rel="noopener">Interpretable Machine Learning Models to Detect Arrhythmia Based on ECG Data</a></h3>
+                <p class="authors"><strong>Verma, S.</strong></p>
+                <p class="detail">Bachelor's thesis, University of Glasgow</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="materials">
+              <div class="venue">Nanotech. Environ. Eng. <span class="year">2018</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:qjMakFHDy7sC" target="_blank" rel="noopener">Nano-pyrite Seed Dressing: A Sustainable Design for NPK Equivalent Rice Production</a></h3>
+                <p class="authors">Das, C.K., Jangir, H., Kumar, J., <strong>Verma, S.</strong>, et al.</p>
+                <p class="detail">Nanotechnology for Environmental Engineering 3(1), 14</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="materials">
+              <div class="venue">Appl. Nanosci. <span class="year">2018</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:d1gkVwhDpl0C" target="_blank" rel="noopener">Sequential Entrapping of Li and S in a Conductivity Cage of N-doped Reduced Graphene Oxide Supercapacitor</a></h3>
+                <p class="authors">Jangir, H., Pandey, M., Jha, R., Dubey, A., <strong>Verma, S.</strong>, et al.</p>
+                <p class="detail">Applied Nanoscience 8(3), 379-393</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="materials">
+              <div class="venue">Mater. Renew. Sustain. Energy <span class="year">2018</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:2osOgNQ5qMEC" target="_blank" rel="noopener">Biocharring of Natural Fibers of Insect and Plant Origin for Carbon-based Charge Storage Nanomaterials</a></h3>
+                <p class="authors">Dubey, A., Jangir, H., <strong>Verma, S.</strong>, et al.</p>
+                <p class="detail">Materials for Renewable and Sustainable Energy 7(4), 20</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="materials">
+              <div class="venue">Biomed. Phys. Eng. Express <span class="year">2018</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:9yKSN-GCB0IC" target="_blank" rel="noopener">An Eco-friendly, Low-power Charge Storage Device from Bio-tolerable Nano Cerium Oxide Electrodes</a></h3>
+                <p class="authors">Dubey, A., Jangir, H., Pandey, M., Dubey, M.M., <strong>Verma, S.</strong>, et al.</p>
+                <p class="detail">Biomedical Physics &amp; Engineering Express 4(2), 025041</p>
+              </div>
+            </article>
+
+            <article class="pub" data-category="materials">
+              <div class="venue">RSC Advances <span class="year">2016</span></div>
+              <div>
+                <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:u-x6o8ySG0sC" target="_blank" rel="noopener">The Seed Stimulant Effect of Nano Iron Pyrite is Compromised by Nano Cerium Oxide</a></h3>
+                <p class="authors">Das, C.K., Srivastava, G., Dubey, A., <strong>Verma, S.</strong>, et al.</p>
+                <p class="detail">RSC Advances 6(71), 67029-67038</p>
+              </div>
+            </article>
+          </div>
         </div>
-        <ul>
-          <li><strong>Auditory inverse modeling.</strong> Cortical-subcortical dynamics from scalp EEG via joint PSD networks.</li>
-          <li><strong>Evoked features.</strong> Source-to-sensor reconstruction and functional clustering of temporally evoked neural features.</li>
-          <li><strong>Brain organoids.</strong> Unsupervised machine learning analysis of seizure-like network dynamics.</li>
-          <li><strong>fMRI and clinical systems.</strong> Multimodal fMRI and visual-cortical representation modeling, and clinical decision systems.</li>
-        </ul>
-      </article>
+      </section>
 
-      <article class="direction">
-        <div>
-          <h3>Generative flows</h3>
-          <p class="scope">Generative vision and 3D motion</p>
+      <!-- ==================== BACKGROUND ==================== -->
+      <section id="background" class="accordion">
+        <h2>
+          <button type="button" class="accordion-trigger" id="trigger-background" aria-expanded="false" aria-controls="panel-background">
+            <span>Background</span>
+            <span class="accordion-meta">
+              <span class="accordion-hint">Education &amp; tools</span>
+              <span class="accordion-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 6L8 10.5L12.5 6"/>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </h2>
+
+        <div class="section-panel" id="panel-background" role="region" aria-labelledby="trigger-background" inert>
+          <div class="section-panel-inner">
+            <div class="row">
+              <div class="date">Jan 2024 - Present</div>
+              <div>
+                <h3>PhD, Computer Science</h3>
+                <div class="school">Purdue University, USA</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="date">2023</div>
+              <div>
+                <h3>MSc, Scientific Computing</h3>
+                <div class="school">Heidelberg University, Germany</div>
+                <div class="note">Specialization in Machine Learning and Bioscience</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="date">2021</div>
+              <div>
+                <h3>BSc, Computer Science &amp; Physics Honors</h3>
+                <div class="school">University of Glasgow, UK</div>
+                <div class="note">Specialization in Machine Learning</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="date">Tools</div>
+              <p>Python, PyTorch, JAX, scikit-learn, scikit-image, OpenCV, FIJI ImageJ, Napari, Slurm, CUDA, Git, Claude Code, Codex</p>
+            </div>
+          </div>
         </div>
-        <ul>
-          <li><strong>3D human motion.</strong> Unified multimodal interactive and reactive generation via rectified flow.</li>
-          <li><strong>Restoration</strong> Latent rectified flow and feature distillation for degraded image restoration.</li>
-          <li><strong>Segmentation.</strong> Self-supervised domain adaptation and label-free student-teacher panoptic segmentation.</li>
-        </ul>
-      </article>
-    </section>
-
-    <!-- ==================== PUBLICATIONS ==================== -->
-    <section id="publications">
-      <h2>Publications</h2>
-
-      <div class="filters" role="group" aria-label="Filter publications by topic">
-        <button type="button" data-filter="all" aria-pressed="true">All<span class="count"></span></button>
-        <button type="button" data-filter="bio" aria-pressed="false">Virtual cells and bio-AI<span class="count"></span></button>
-        <button type="button" data-filter="neuro" aria-pressed="false">Neuroscience and clinical<span class="count"></span></button>
-        <button type="button" data-filter="vision" aria-pressed="false">Vision and flow<span class="count"></span></button>
-        <button type="button" data-filter="materials" aria-pressed="false">Nanomaterials<span class="count"></span></button>
-      </div>
-
-      <article class="pub" data-category="bio">
-        <div class="venue">NeurIPS <span class="year">2026</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:QIV2ME_5wuYC" target="_blank" rel="noopener">Spectral Adaptive Repositioning for Flow-Based Single-Cell Perturbation Modeling</a></h3>
-          <p class="authors"><strong>Verma, S.</strong>, Wang, M., Kadadi, S.D., Lanman, N.A., Mohammadi, S., Grama, A.</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="vision">
-        <div class="venue">ICLR <span class="year">2026</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:Se3iqnhoufwC" target="_blank" rel="noopener">Unified Multi-Modal Interactive &amp; Reactive 3D Motion Generation via Rectified Flow</a></h3>
-          <p class="authors">Gupta, P., <strong>Verma, S.</strong>, Grama, A., Bera, A.</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="bio">
-        <div class="venue">ISMB Workshop <span class="year">2026</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:YOwf2qJgpHMC" target="_blank" rel="noopener">Generating Joint Transcriptomic and Morphological Responses to Drug Perturbations</a></h3>
-          <p class="authors"><strong>Verma, S.</strong>, Wang, M., Wang, L., et al.</p>
-          <p class="detail">Preprint on bioRxiv</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="bio">
-        <div class="venue">ISMB Workshop <span class="year">2026</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:e5wmG9Sq2KIC" target="_blank" rel="noopener">Joint Modeling of Transcriptomic and Morphological Phenotypes for Generative Molecular Design</a></h3>
-          <p class="authors">Wang, M., <strong>Verma, S.</strong>, Prabantu, V.M., et al.</p>
-          <p class="detail">Preprint on bioRxiv</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="neuro">
-        <div class="venue">CCN <span class="year">2026</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:4TOpqqG69KYC" target="_blank" rel="noopener">Inverse Modeling of Auditory Cortical-Subcortical Dynamics from Scalp EEG Signals</a></h3>
-          <p class="authors"><strong>Verma, S.</strong>, Mukesh, A., Heinz, M.G., Grama, A.</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="bio">
-        <div class="venue">NeurIPS <span class="year">2025</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:0EnyYjriUFMC" target="_blank" rel="noopener">GeneFlow: Translation of Single-cell Gene Expression to Histopathological Images</a></h3>
-          <p class="authors">Wang, M., <strong>Verma, S.</strong>, Malusare, A., et al.</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="bio">
-        <div class="venue">bioRxiv <span class="year">2025</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:5nxA0vEk-isC" target="_blank" rel="noopener">AnnotateAnyCell: Open-Source AI Framework for Efficient Annotation in Digital Pathology</a></h3>
-          <p class="authors"><strong>Verma, S.</strong>, Malusare, A., Wang, M., et al.</p>
-          <p class="detail">Preprint</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="neuro">
-        <div class="venue">J. Neurophysiol. <span class="year">2025</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:8k81kl-MbHgC" target="_blank" rel="noopener">Unraveling the Dynamics of Seizure-Like Activity in Neuronal Networks using Machine Learning</a></h3>
-          <p class="authors">Mufti, S.J., <strong>Verma, S.</strong>, Martinez, J., et al.</p>
-          <p class="detail">Journal of Neurophysiology 134(6), 1969-1993</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="neuro">
-        <div class="venue">IEEE-EMBS BHI <span class="year">2025</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:hqOjcs7Dif8C" target="_blank" rel="noopener">Functional Clustering and Source-to-Sensor Reconstruction of Temporally Evoked Neural Features</a></h3>
-          <p class="authors">Mukesh, A., <strong>Verma, S.</strong>, Athreya, V.M., et al.</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="vision">
-        <div class="venue">arXiv cs.CV <span class="year">2025</span></div>
-        <div>
-          <h3><a href="https://arxiv.org/abs/2509.23480" target="_blank" rel="noopener">RestoRect: Degraded Image Restoration via Latent Rectified Flow &amp; Feature Distillation</a></h3>
-          <p class="authors"><strong>Verma, S.</strong>, Wang, M., Lanman, N.A., Grama, A.</p>
-          <p class="detail">Preprint (arXiv:2509.23480, revised Oct 2026)</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="vision">
-        <div class="venue">arXiv cs.CV <span class="year">2023</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:Y0pCki6q_DkC" target="_blank" rel="noopener">Self-trained Panoptic Segmentation</a></h3>
-          <p class="authors"><strong>Verma, S.</strong></p>
-          <p class="detail">Master's thesis, EMBL Heidelberg</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="neuro">
-        <div class="venue">Can. J. Cardiol. <span class="year">2022</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:IjCSPb-OGe4C" target="_blank" rel="noopener">Semiautomated Database for Patients with Adult Congenital Heart Disease</a></h3>
-          <p class="authors"><strong>Verma, S.</strong>, Alkan, M., Deligianni, F., et al.</p>
-          <p class="detail">Canadian Journal of Cardiology 38(10), 1634-1640</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="neuro">
-        <div class="venue">arXiv cs.LG <span class="year">2022</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:UeHWp8X0CEIC" target="_blank" rel="noopener">Interpretable Machine Learning Models to Detect Arrhythmia Based on ECG Data</a></h3>
-          <p class="authors"><strong>Verma, S.</strong></p>
-          <p class="detail">Bachelor's thesis, University of Glasgow</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="materials">
-        <div class="venue">Nanotech. Environ. Eng. <span class="year">2018</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:qjMakFHDy7sC" target="_blank" rel="noopener">Nano-pyrite Seed Dressing: A Sustainable Design for NPK Equivalent Rice Production</a></h3>
-          <p class="authors">Das, C.K., Jangir, H., Kumar, J., <strong>Verma, S.</strong>, et al.</p>
-          <p class="detail">Nanotechnology for Environmental Engineering 3(1), 14</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="materials">
-        <div class="venue">Appl. Nanosci. <span class="year">2018</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:d1gkVwhDpl0C" target="_blank" rel="noopener">Sequential Entrapping of Li and S in a Conductivity Cage of N-doped Reduced Graphene Oxide Supercapacitor</a></h3>
-          <p class="authors">Jangir, H., Pandey, M., Jha, R., Dubey, A., <strong>Verma, S.</strong>, et al.</p>
-          <p class="detail">Applied Nanoscience 8(3), 379-393</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="materials">
-        <div class="venue">Mater. Renew. Sustain. Energy <span class="year">2018</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:2osOgNQ5qMEC" target="_blank" rel="noopener">Biocharring of Natural Fibers of Insect and Plant Origin for Carbon-based Charge Storage Nanomaterials</a></h3>
-          <p class="authors">Dubey, A., Jangir, H., <strong>Verma, S.</strong>, et al.</p>
-          <p class="detail">Materials for Renewable and Sustainable Energy 7(4), 20</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="materials">
-        <div class="venue">Biomed. Phys. Eng. Express <span class="year">2018</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:9yKSN-GCB0IC" target="_blank" rel="noopener">An Eco-friendly, Low-power Charge Storage Device from Bio-tolerable Nano Cerium Oxide Electrodes</a></h3>
-          <p class="authors">Dubey, A., Jangir, H., Pandey, M., Dubey, M.M., <strong>Verma, S.</strong>, et al.</p>
-          <p class="detail">Biomedical Physics &amp; Engineering Express 4(2), 025041</p>
-        </div>
-      </article>
-
-      <article class="pub" data-category="materials">
-        <div class="venue">RSC Advances <span class="year">2016</span></div>
-        <div>
-          <h3><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=Y68jXgIAAAAJ&amp;citation_for_view=Y68jXgIAAAAJ:u-x6o8ySG0sC" target="_blank" rel="noopener">The Seed Stimulant Effect of Nano Iron Pyrite is Compromised by Nano Cerium Oxide</a></h3>
-          <p class="authors">Das, C.K., Srivastava, G., Dubey, A., <strong>Verma, S.</strong>, et al.</p>
-          <p class="detail">RSC Advances 6(71), 67029-67038</p>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== BACKGROUND ==================== -->
-    <section id="background">
-      <h2>Background</h2>
-
-      <div class="row">
-        <div class="date">Jan 2024 - Present</div>
-        <div>
-          <h3>PhD, Computer Science</h3>
-          <div class="school">Purdue University, USA</div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="date">2023</div>
-        <div>
-          <h3>MSc, Scientific Computing</h3>
-          <div class="school">Heidelberg University, Germany</div>
-          <div class="note">Specialization in Machine Learning and Bioscience</div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="date">2021</div>
-        <div>
-          <h3>BSc, Computer Science &amp; Physics Honors</h3>
-          <div class="school">University of Glasgow, UK</div>
-          <div class="note">Specialization in Machine Learning</div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="date">Tools</div>
-        <p>Python, PyTorch, JAX, scikit-learn, scikit-image, OpenCV, FIJI ImageJ, Napari, Slurm, CUDA, Git, Claude Code, Codex</p>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer id="contact" class="wrap">
@@ -929,13 +1073,13 @@
       var copy = document.getElementById("copy");
       var filters = document.querySelectorAll(".filters button");
       var pubs = document.querySelectorAll(".pub");
+      var pubTotalHint = document.getElementById("pub-total-hint");
       var facts = document.querySelector(".facts");
+      var accordionSections = Array.from(document.querySelectorAll("section.accordion"));
       var navLinks = Array.from(document.querySelectorAll('header a[href^="#"]'));
-      var trackedSections = navLinks
-        .map(function (link) { return document.querySelector(link.getAttribute("href")); })
-        .filter(Boolean);
       var timer = null;
       var themeTimer = null;
+      var scrollAlignTimer = null;
       var scrollRaf = null;
       var scrollProgressValue = 0;
       var lastScrollY = window.scrollY;
@@ -943,6 +1087,10 @@
       var refreshSandPalette = null;
       var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      if (pubTotalHint) {
+        pubTotalHint.textContent = pubs.length + " papers";
+      }
 
       function readTheme() {
         var theme = root.getAttribute("data-theme");
@@ -985,6 +1133,123 @@
         }
       }
 
+      /* ==================== EXCLUSIVE ACCORDION (MAX 1 OPEN) ==================== */
+      function setSectionOpen(section, open, options) {
+        options = options || {};
+        var trigger = section.querySelector(".accordion-trigger");
+        var panel = section.querySelector(".section-panel");
+        if (!trigger || !panel) return false;
+
+        var wasOpen = section.classList.contains("is-open");
+        if (wasOpen === open) return false;
+
+        section.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", String(open));
+        panel.inert = !open;
+
+        if (open && !reducedMotion) {
+          var items = section.querySelectorAll(".direction, .pub:not([hidden]), .row");
+          items.forEach(function (item, idx) {
+            item.classList.remove("is-entering");
+            item.style.setProperty("--stagger", Math.min(idx, 10) * 18 + "ms");
+            void item.offsetWidth;
+            item.classList.add("is-entering");
+          });
+        }
+
+        if (!options.silent && triggerSandWave) {
+          triggerSandWave(open ? 0.72 : 0.38);
+        }
+
+        return true;
+      }
+
+      function toggleAccordion(targetSection, options) {
+        options = options || {};
+        var shouldOpen = typeof options.forceOpen === "boolean"
+          ? options.forceOpen
+          : !targetSection.classList.contains("is-open");
+
+        var targetIndex = accordionSections.indexOf(targetSection);
+        var closedAbove = false;
+
+        accordionSections.forEach(function (section, index) {
+          if (section === targetSection) {
+            setSectionOpen(section, shouldOpen, { silent: options.silent });
+          } else {
+            var didClose = setSectionOpen(section, false, { silent: true });
+            if (didClose && index < targetIndex) {
+              closedAbove = true;
+            }
+          }
+        });
+
+        clearTimeout(scrollAlignTimer);
+        if (shouldOpen && (options.scrollIntoView || closedAbove)) {
+          var delay = (closedAbove && !reducedMotion) ? 430 : 20;
+          scrollAlignTimer = setTimeout(function () {
+            var rect = targetSection.getBoundingClientRect();
+            if (options.scrollIntoView || rect.top < 56 || rect.top > window.innerHeight - 120) {
+              targetSection.scrollIntoView({
+                behavior: reducedMotion ? "auto" : "smooth",
+                block: "start"
+              });
+            }
+            updateScrollState();
+          }, delay);
+        }
+
+        updateScrollState();
+      }
+
+      accordionSections.forEach(function (section) {
+        var trigger = section.querySelector(".accordion-trigger");
+        var panel = section.querySelector(".section-panel");
+        if (trigger) {
+          trigger.addEventListener("click", function () {
+            toggleAccordion(section);
+          });
+        }
+        if (panel) {
+          panel.addEventListener("transitionend", function (event) {
+            if (event.propertyName === "grid-template-rows") {
+              updateScrollState();
+            }
+          });
+        }
+      });
+
+      /* Header links open the matching accordion dropdown and scroll to it */
+      navLinks.forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          var id = link.getAttribute("href").slice(1);
+          var target = document.getElementById(id);
+          if (!target) return;
+
+          if (target.classList.contains("accordion")) {
+            event.preventDefault();
+            toggleAccordion(target, { forceOpen: true, scrollIntoView: true });
+            try {
+              history.replaceState(null, "", "#" + id);
+            } catch (error) {}
+          }
+        });
+      });
+
+      function openFromHash(silent) {
+        var hashId = window.location.hash.replace(/^#/, "");
+        if (!hashId) return;
+        var target = document.getElementById(hashId);
+        if (target && target.classList.contains("accordion")) {
+          toggleAccordion(target, { forceOpen: true, scrollIntoView: !silent, silent: silent });
+        }
+      }
+
+      window.addEventListener("hashchange", function () {
+        openFromHash(false);
+      });
+
+      /* ==================== PUBLICATION FILTERS ==================== */
       function filterPublications(filter) {
         filters.forEach(function (button) {
           button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
@@ -994,16 +1259,13 @@
         pubs.forEach(function (pub) {
           var show = filter === "all" || pub.dataset.category === filter;
           pub.hidden = !show;
-          pub.classList.remove("is-filtering");
-          if (show) {
-            pub.classList.add("is-visible");
-            if (!reducedMotion) {
-              pub.style.setProperty("--stagger", Math.min(visibleIndex, 10) * 18 + "ms");
-              void pub.offsetWidth;
-              pub.classList.add("is-filtering");
-            }
-            visibleIndex++;
+          pub.classList.remove("is-entering");
+          if (show && !reducedMotion) {
+            pub.style.setProperty("--stagger", Math.min(visibleIndex, 10) * 18 + "ms");
+            void pub.offsetWidth;
+            pub.classList.add("is-entering");
           }
+          if (show) visibleIndex++;
         });
 
         if (triggerSandWave) triggerSandWave(0.75);
@@ -1021,31 +1283,27 @@
         });
       });
 
-      /* Reading progress bar + active section scroll-spy */
+      /* Reading progress bar + active section indicator */
       function updateScrollState() {
         var doc = document.documentElement;
-        var maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
+        var maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 0);
         var currentY = window.scrollY;
         var delta = Math.abs(currentY - lastScrollY);
         lastScrollY = currentY;
 
-        scrollProgressValue = Math.min(Math.max(currentY / maxScroll, 0), 1);
+        scrollProgressValue = maxScroll > 0 ? Math.min(Math.max(currentY / maxScroll, 0), 1) : 0;
         root.style.setProperty("--scroll-progress", scrollProgressValue.toFixed(4));
 
         if (delta > 1 && triggerSandWave) {
           triggerSandWave(Math.min(delta / 180, 0.85));
         }
 
+        var openSection = document.querySelector("section.accordion.is-open");
         var activeId = "";
-        if (window.innerHeight + currentY >= doc.scrollHeight - 24) {
+        if (maxScroll > 24 && window.innerHeight + currentY >= doc.scrollHeight - 24) {
           activeId = "contact";
-        } else {
-          var threshold = currentY + 120;
-          trackedSections.forEach(function (el) {
-            if (el.offsetTop <= threshold) {
-              activeId = el.id;
-            }
-          });
+        } else if (openSection) {
+          activeId = openSection.id;
         }
 
         navLinks.forEach(function (link) {
@@ -1068,6 +1326,7 @@
 
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", onScroll, { passive: true });
+      openFromHash(true);
       updateScrollState();
 
       /* Subtle pointer sheen on the facts card */
@@ -1077,42 +1336,6 @@
           facts.style.setProperty("--mx", (event.clientX - rect.left) + "px");
           facts.style.setProperty("--my", (event.clientY - rect.top) + "px");
         }, { passive: true });
-      }
-
-      /* Scroll-triggered reveals for sections and items */
-      var sections = document.querySelectorAll("section");
-      var revealTargets = document.querySelectorAll(".direction, .pub, .row");
-
-      if ("IntersectionObserver" in window && !reducedMotion) {
-        var sectionObserver = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-inview");
-              sectionObserver.unobserve(entry.target);
-            }
-          });
-        }, { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
-
-        sections.forEach(function (section) {
-          sectionObserver.observe(section);
-        });
-
-        var itemObserver = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              itemObserver.unobserve(entry.target);
-            }
-          });
-        }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
-
-        revealTargets.forEach(function (el) {
-          el.classList.add("reveal");
-          itemObserver.observe(el);
-        });
-      } else {
-        sections.forEach(function (section) { section.classList.add("is-inview"); });
-        revealTargets.forEach(function (el) { el.classList.add("is-visible"); });
       }
 
       /* ==================== CYMATIC SAND-RESONANCE BACKDROP ==================== */
@@ -1435,7 +1658,7 @@
               ctx.arc(drawX, drawY + 0.8, r * 0.85, 0, PI * 2);
               ctx.fill();
             }
-            
+
             var rgb = (g.glint && g.lift > 0.22) ? palette.accent : palette.ink;
             ctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
             ctx.beginPath();
